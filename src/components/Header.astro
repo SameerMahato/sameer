@@ -1,0 +1,178 @@
+---
+import SiteNavbar from './SiteNavbar.astro';
+import { site, socialLinks as socials } from '../data/site';
+---
+
+<header class="site-header">
+	<SiteNavbar />
+
+	<div class="site-header__hero container">
+		<div class="site-header__copy">
+			<p class="site-header__location">
+				<svg
+					class="site-header__pin"
+					width="48"
+					height="48"
+					viewBox="0 0 48 48"
+					fill="none"
+					xmlns="http://www.w3.org/2000/svg"
+					aria-hidden="true"
+				>
+					<path
+						fill-rule="evenodd"
+						clip-rule="evenodd"
+						d="M4.5 21C4.5 10.2304 13.2304 1.5 24 1.5C34.7696 1.5 43.5 10.2304 43.5 21C43.5 27.9874 39.8944 33.8651 35.9742 38.2028C32.0417 42.5541 27.6477 45.5189 25.7366 46.709C24.6646 47.3765 23.3354 47.3765 22.2634 46.709C20.3523 45.5189 15.9583 42.5541 12.0258 38.2028C8.1056 33.8651 4.5 27.9874 4.5 21ZM24 29C28.4183 29 32 25.4183 32 21C32 16.5817 28.4183 13 24 13C19.5817 13 16 16.5817 16 21C16 25.4183 19.5817 29 24 29Z"
+						fill="#DBF47A"></path>
+				</svg>
+				<span>Mobile Developer · India</span>
+			</p>
+
+			<h1 class="site-header__title">
+				<span class="site-header__title-line">iOS apps,</span>
+				<span class="site-header__title-line">engineered to</span>
+				<span class="site-header__title-line"
+					>work <span class="site-header__title-accent">reliably.</span></span
+				>
+			</h1>
+
+			<p class="site-header__desc">
+				I&rsquo;m Sameer Mahato. I build native apps with Swift, SwiftUI and UIKit, backed by Firebase and
+				REST APIs, and I&rsquo;m now expanding into Flutter and Dart.
+			</p>
+			<div class="site-header__actions">
+				<a class="site-header__cta" href="#projects">View projects</a>
+				<a class="button-outline" href={site.resume} target="_blank" rel="noopener">Résumé (PDF)</a>
+			</div>
+
+			<ul class="site-header__socials">
+				{
+					socials.map((social) => (
+						<li>
+							<a
+								class="site-header__social"
+								href={social.href}
+								aria-label={social.label}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<span class="site-header__social-clip">
+									<span class="site-header__social-track">
+										<span class="site-header__social-icon">
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												viewBox="0 0 24 24"
+												fill="currentColor"
+												aria-hidden="true"
+											>
+												<use href={`#site-social-${social.icon}`}></use>
+											</svg>
+										</span>
+										<span class="site-header__social-icon" aria-hidden="true">
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												viewBox="0 0 24 24"
+												fill="currentColor"
+											>
+												<use href={`#site-social-${social.icon}`}></use>
+											</svg>
+										</span>
+									</span>
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div class="site-header__visual" role="img" aria-label="Portrait of Sameer Mahato">
+			<div class="site-header__stage">
+				{/* Poster artwork behind the portrait: two tilted colour blocks, halftone dots and viewfinder corners */}
+				<svg
+					class="site-header__art"
+					viewBox="0 0 1039 1079"
+					xmlns="http://www.w3.org/2000/svg"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<defs>
+						<clipPath id="hero-block-clip">
+							<rect x="70" y="230" width="830" height="730" rx="56"></rect>
+						</clipPath>
+						<pattern id="hero-halftone" width="24" height="24" patternUnits="userSpaceOnUse">
+							<circle cx="6" cy="6" r="4" class="hero-art__dot"></circle>
+							<circle cx="18" cy="18" r="4" class="hero-art__dot"></circle>
+						</pattern>
+						<linearGradient id="hero-fade" x1="0" y1="1" x2="0.55" y2="0">
+							<stop offset="0" stop-color="#fff"></stop>
+							<stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+						</linearGradient>
+						<mask id="hero-fade-mask">
+							<rect x="0" y="0" width="1039" height="1079" fill="url(#hero-fade)"></rect>
+						</mask>
+					</defs>
+
+					<rect class="hero-art__back" x="110" y="260" width="830" height="730" rx="56" transform="rotate(5 525 625)"></rect>
+					<rect class="hero-art__block" x="70" y="230" width="830" height="730" rx="56"></rect>
+
+					<g clip-path="url(#hero-block-clip)">
+						<rect x="70" y="230" width="830" height="730" fill="url(#hero-halftone)" mask="url(#hero-fade-mask)"></rect>
+					</g>
+
+				</svg>
+
+				{/* Absolute layers */}
+				<img
+					class="site-header__portrait"
+					src="/images/profile/sameer-mahato-hero.webp"
+					srcset="/images/profile/sameer-mahato-hero-640.webp 640w, /images/profile/sameer-mahato-hero.webp 1020w"
+					sizes="(max-width: 560px) 64vw, (max-width: 960px) 72vw, 22rem"
+					fetchpriority="high"
+					alt=""
+					width="1020"
+					height="1066"
+					decoding="async"
+				/>
+				{/* Viewfinder corners drawn over the portrait */}
+				<svg
+					class="site-header__marks"
+					viewBox="0 0 1039 1079"
+					xmlns="http://www.w3.org/2000/svg"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<g class="hero-art__corners">
+						<path d="M104 322 V270 Q104 264 110 264 H162"></path>
+						<path d="M808 264 H860 Q866 264 866 270 V322"></path>
+						<path d="M104 868 V920 Q104 926 110 926 H162"></path>
+						<path d="M808 926 H860 Q866 926 866 920 V868"></path>
+					</g>
+				</svg>
+				<img
+					class="site-header__ui"
+					src="/images/header/swift-tag.svg"
+					alt=""
+					width="283"
+					height="197"
+					decoding="async"
+				/>
+				<img
+					class="site-header__ux"
+					src="/images/header/swiftui-tag.svg"
+					alt=""
+					width="293"
+					height="213"
+					decoding="async"
+				/>
+				<img
+					class="site-header__star"
+					src="/images/header/star.png"
+					alt=""
+					width="200"
+					height="200"
+					decoding="async"
+				/>
+			</div>
+		</div>
+	</div>
+</header>

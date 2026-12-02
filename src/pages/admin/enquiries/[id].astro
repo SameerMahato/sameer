@@ -1,0 +1,195 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import EmailBadge from '../../../components/admin/EmailBadge.astro';
+import { CATEGORIES, replySubject, STATUSES } from '../../../lib/contact.ts';
+import { sourceLabel, type Touch } from '../../../lib/attribution.ts';
+import { isUuid } from '../../../lib/events.ts';
+import { addNote, deleteEnquiry, getDeliveries, getEnquiry, getNotes, updateEnquiry } from '../../../server/enquiries.ts';
+import { sessionActivity } from '../../../server/analytics.ts';
+import { retryDelivery } from '../../../server/outbox.ts';
+import { formatTime, shortReference } from '../../../server/email/templates.ts';
+import { config } from '../../../server/env.ts';
+import { requestHost } from '../../../server/http.ts';
+
+export const prerender = false;
+
+const id = Astro.params.id;
+const enquiry = isUuid(id) ? await getEnquiry(id) : null;
+if (!enquiry) Astro.response.status = 404;
+
+if (enquiry && Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	const action = String(form.get('action') ?? '');
+	let saved = 'saved';
+	if (action === 'update') {
+		const status = STATUSES.find((s) => s === form.get('status'));
+		const category = CATEGORIES.find((c) => c === form.get('category'));
+		await updateEnquiry(enquiry.id, { status, category });
+	} else if (action === 'contacted') await updateEnquiry(enquiry.id, { status: 'Contacted' });
+	else if (action === 'archive') await updateEnquiry(enquiry.id, { status: 'Archived' });
+	else if (action === 'note') {
+		const note = String(form.get('note') ?? '').trim();
+		if (note) await addNote(enquiry.id, note);
+	} else if (action === 'retry') {
+		// The delivery must belong to this enquiry.
+		const delivery = (await getDeliveries([enquiry.id])).find((d) => d.id === form.get('delivery'));
+		if (delivery) {
+			await retryDelivery(delivery.id, config.siteUrl || `https://${requestHost(Astro.request)}`);
+			saved = 'retried';
+		}
+	} else if (action === 'delete' && form.get('confirm') === 'yes') {
+		await deleteEnquiry(enquiry.id);
+		return Astro.redirect('/admin/enquiries', 303);
+	}
+	return Astro.redirect(`/admin/enquiries/${enquiry.id}?done=${saved}`, 303);
+}
+
+const deliveries = enquiry ? await getDeliveries([enquiry.id]) : [];
+const notes = enquiry ? await getNotes(enquiry.id) : [];
+const activity = enquiry?.sessionId ? await sessionActivity(enquiry.sessionId).catch(() => null) : null;
+const done = Astro.url.searchParams.get('done');
+const reply = enquiry
+	? `mailto:${encodeURIComponent(enquiry.email).replace(/%40/g, '@')}?subject=${encodeURIComponent(replySubject(enquiry.subject, enquiry.type))}`
+	: '';
+const REASONS: Record<string, string> = {
+	authentication: 'Gmail rejected the login. Check SMTP_EMAIL and SMTP_PASSWORD.',
+	timeout: 'The mail server took too long.',
+	connection: 'The mail server could not be reached.',
+	temporary: 'The mail server asked to try again later.',
+	recipient_rejected: 'The recipient address was refused.',
+	rejected: 'The mail server refused the message.',
+	not_configured: 'Email settings are missing.',
+	recipient_limit: 'Skipped: this address already received several confirmations today.',
+	unknown: 'An unexpected error occurred.',
+};
+const touchRows = (touch: Touch | null | undefined) =>
+	touch
+		? ([
+				['Source', sourceLabel(touch.source)],
+				['Medium', touch.medium],
+				['Campaign', touch.campaign],
+				['Content', touch.content],
+				['Term', touch.term],
+				['Referring site', touch.referrerHost],
+				['Landing page', touch.landingPage],
+			].filter(([, value]) => value) as [string, string][])
+		: [['Source', 'Unknown'] as [string, string]];
+const first = enquiry?.attribution?.first;
+const last = enquiry?.attribution?.last;
+const differs = first && last && (first.source !== last.source || first.campaign !== last.campaign);
+---
+
+<AdminLayout title={enquiry ? enquiry.name : 'Not found'}>
+	<p><a href="/admin/enquiries">← All enquiries</a></p>
+	{!enquiry && <p class="panel empty">This enquiry does not exist. It may have been deleted.</p>}
+	{
+		enquiry && (
+			<>
+				<div class="heading">
+					<h1>{enquiry.name}</h1>
+					<span class={`badge status-${enquiry.status.toLowerCase().replace(/ /g, '-')}`}>{enquiry.status}</span>
+				</div>
+				{done && <p class="notice" role="status">{done === 'retried' ? 'Retry attempted. The result is shown below.' : 'Saved.'}</p>}
+
+				<div class="columns detail">
+					<div>
+						<section class="panel">
+							<h2>{enquiry.subject || enquiry.type}</h2>
+							<p class="message">{enquiry.message}</p>
+							<div class="actions">
+								<a class="button" href={reply}>Reply by email</a>
+								<form method="post"><input type="hidden" name="action" value="contacted" /><button class="ghost">Mark contacted</button></form>
+								<form method="post"><input type="hidden" name="action" value="archive" /><button class="ghost">Archive</button></form>
+							</div>
+						</section>
+
+						<section class="panel">
+							<h2>Details</h2>
+							<dl>
+								<dt>Email</dt><dd><a href={reply}>{enquiry.email}</a></dd>
+								<dt>Enquiry type</dt><dd>{enquiry.type}</dd>
+								<dt>Received</dt><dd>{formatTime(enquiry.createdAt)}</dd>
+								<dt>Reference</dt><dd>{shortReference(enquiry.id)}</dd>
+							</dl>
+						</section>
+
+						<section class="panel">
+							<h2>Where they came from</h2>
+							<h3>{differs ? 'Latest visit' : 'Visit'}</h3>
+							<dl>{touchRows(last).map(([name, value]) => <><dt>{name}</dt><dd>{value}</dd></>)}</dl>
+							{differs && (<><h3>First visit</h3><dl>{touchRows(first).map(([name, value]) => <><dt>{name}</dt><dd>{value}</dd></>)}</dl></>)}
+							{enquiry.device && <dl><dt>Device</dt><dd>{enquiry.device}</dd></dl>}
+							{activity ? (
+								<dl>
+									<dt>Pages viewed</dt><dd>{activity.pages.join(', ') || 'None recorded'}</dd>
+									<dt>Résumé downloads</dt><dd>{activity.resumeDownloads || 'None recorded'}</dd>
+								</dl>
+							) : (
+								<p class="muted small">No session activity is available for this enquiry.</p>
+							)}
+						</section>
+					</div>
+
+					<div>
+						<section class="panel">
+							<h2>Manage</h2>
+							<form method="post" class="stack">
+								<input type="hidden" name="action" value="update" />
+								<label><span>Status</span><select name="status">{STATUSES.map((s) => <option selected={s === enquiry.status}>{s}</option>)}</select></label>
+								<label><span>Category</span><select name="category">{CATEGORIES.map((c) => <option selected={c === enquiry.category}>{c}</option>)}</select></label>
+								<button>Save</button>
+							</form>
+						</section>
+
+						<section class="panel">
+							<h2>Emails</h2>
+							<ul class="deliveries">
+								{deliveries.map((d) => (
+									<li>
+										<EmailBadge delivery={d} />
+										<span class="muted small">
+											{d.status === 'sent' && d.acceptedAt ? `Accepted by Gmail ${formatTime(d.acceptedAt)}. Delivery is not confirmed.` : ''}
+											{d.errorCategory ? ` ${REASONS[d.errorCategory] ?? d.errorCategory}` : ''}
+											{` Attempts: ${d.attempts}.`}
+											{d.status === 'retrying' ? ` Next try after ${formatTime(d.nextAttemptAt)}.` : ''}
+										</span>
+										{(d.status === 'failed' || d.status === 'retrying') && (
+											<form method="post">
+												<input type="hidden" name="action" value="retry" />
+												<input type="hidden" name="delivery" value={d.id} />
+												<button class="ghost">Retry now</button>
+											</form>
+										)}
+									</li>
+								))}
+							</ul>
+						</section>
+
+						<section class="panel">
+							<h2>Private notes</h2>
+							<form method="post" class="stack">
+								<input type="hidden" name="action" value="note" />
+								<label><span>New note</span><textarea name="note" rows="3" maxlength="2000" required /></label>
+								<button>Add note</button>
+							</form>
+							{notes.length ? (
+								<ul class="notes">{notes.map((n) => <li><p>{n.note}</p><span class="muted small">{formatTime(n.createdAt)}</span></li>)}</ul>
+							) : (
+								<p class="empty">No notes yet.</p>
+							)}
+						</section>
+
+						<details class="panel">
+							<summary>Delete permanently</summary>
+							<form method="post" class="stack">
+								<input type="hidden" name="action" value="delete" />
+								<label class="check"><input type="checkbox" name="confirm" value="yes" required /> <span>Remove this enquiry, its notes and email records. This cannot be undone.</span></label>
+								<button class="danger">Delete</button>
+							</form>
+						</details>
+					</div>
+				</div>
+			</>
+		)
+	}
+</AdminLayout>

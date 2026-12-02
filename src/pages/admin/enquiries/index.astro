@@ -1,0 +1,86 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import RangeFields from '../../../components/admin/RangeFields.astro';
+import EmailBadge from '../../../components/admin/EmailBadge.astro';
+import { parseRange } from '../../../lib/range.ts';
+import { ENQUIRY_TYPES, STATUSES } from '../../../lib/contact.ts';
+import { sourceLabel } from '../../../lib/attribution.ts';
+import { getDeliveries, listEnquiries, PAGE_SIZE } from '../../../server/enquiries.ts';
+import { formatTime } from '../../../server/email/templates.ts';
+
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+const range = parseRange(params);
+const search = (params.get('q') ?? '').trim().slice(0, 100);
+const type = ENQUIRY_TYPES.find((t) => t === params.get('type')) ?? '';
+const status = STATUSES.find((s) => s === params.get('status')) ?? '';
+const page = Math.min(10_000, Math.max(1, Math.floor(Number(params.get('page')) || 1)));
+
+let result: Awaited<ReturnType<typeof listEnquiries>> | null = null;
+let deliveries: Awaited<ReturnType<typeof getDeliveries>> = [];
+try {
+	result = await listEnquiries({ search, type, status, from: range.from, to: range.to, page });
+	deliveries = await getDeliveries(result.items.map((e) => e.id));
+} catch (error) {
+	console.error('Enquiry list failed.', { reason: (error as Error).name });
+	Astro.response.status = 500;
+}
+const pages = result ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1;
+const pageLink = (target: number) => {
+	const next = new URLSearchParams(params);
+	next.set('page', String(target));
+	return `?${next}`;
+};
+---
+
+<AdminLayout title="Enquiries">
+	<div class="heading"><h1>Enquiries</h1></div>
+	<form method="get" class="panel filters" role="search">
+		<label class="wide"><span>Search name or email</span><input type="search" name="q" value={search} maxlength="100" /></label>
+		<label>
+			<span>Type</span>
+			<select name="type"><option value="">All types</option>{ENQUIRY_TYPES.map((t) => <option selected={t === type}>{t}</option>)}</select>
+		</label>
+		<label>
+			<span>Status</span>
+			<select name="status"><option value="">All except archived</option>{STATUSES.map((s) => <option selected={s === status}>{s}</option>)}</select>
+		</label>
+		<RangeFields range={range} />
+		<button>Apply</button>
+		<a class="reset" href="/admin/enquiries">Reset</a>
+	</form>
+
+	{!result && <p class="alert" role="alert">Enquiries could not be loaded. Check the database settings and try again.</p>}
+	{result && !result.items.length && <p class="panel empty">No enquiries match these filters.</p>}
+	{
+		result && result.items.length > 0 && (
+			<>
+				<p class="muted" role="status">{result.total} enquir{result.total === 1 ? 'y' : 'ies'}</p>
+				<ul class="list">
+					{result.items.map((e) => (
+						<li>
+							<a href={`/admin/enquiries/${e.id}`}>
+								<span class="row">
+									<strong>{e.name}</strong>
+									<span class={`badge status-${e.status.toLowerCase().replace(/ /g, '-')}`}>{e.status}</span>
+								</span>
+								<span class="muted">{e.email}</span>
+								<span>{e.subject || e.message.slice(0, 120)}</span>
+								<span class="muted small">{e.type} · {sourceLabel(e.source)} · {formatTime(e.createdAt)}</span>
+								<span class="badges">{deliveries.filter((d) => d.enquiryId === e.id).map((d) => <EmailBadge delivery={d} />)}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+				{pages > 1 && (
+					<nav class="pager" aria-label="Pages">
+						{page > 1 && <a href={pageLink(page - 1)}>Previous</a>}
+						<span>Page {page} of {pages}</span>
+						{page < pages && <a href={pageLink(page + 1)}>Next</a>}
+					</nav>
+				)}
+			</>
+		)
+	}
+</AdminLayout>

@@ -1,0 +1,204 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import RangeFields from '../../components/admin/RangeFields.astro';
+import { parseRange } from '../../lib/range.ts';
+import { sourceLabel } from '../../lib/attribution.ts';
+import { overview } from '../../server/analytics.ts';
+import { database } from '../../server/db.ts';
+import { config } from '../../server/env.ts';
+import { requestHost } from '../../server/http.ts';
+import { processDue } from '../../server/outbox.ts';
+import { projects } from '../../data/projects.ts';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+	const handled = await processDue(config.siteUrl || `https://${requestHost(Astro.request)}`, 10, 25_000).catch(() => -1);
+	return Astro.redirect(`/admin?retried=${handled}`, 303);
+}
+
+const range = parseRange(Astro.url.searchParams);
+const retried = Astro.url.searchParams.get('retried');
+let data: Awaited<ReturnType<typeof overview>> | null = null;
+let emailProblems = { failed: 0, waiting: 0 };
+try {
+	data = await overview(range);
+	const db = await database();
+	const result = await db.execute(
+		`SELECT COALESCE(SUM(status = 'failed'), 0) AS failed, COALESCE(SUM(status IN ('pending', 'retrying')), 0) AS waiting FROM email_deliveries`,
+	);
+	emailProblems = { failed: Number(result.rows[0]!.failed), waiting: Number(result.rows[0]!.waiting) };
+} catch (error) {
+	console.error('Dashboard data failed.', { reason: (error as Error).name });
+	Astro.response.status = 500;
+}
+
+// The main sources are always listed, so a zero is visible too.
+const MAIN = ['linkedin', 'github', 'google', 'direct'];
+const sources = data
+	? [
+			...MAIN.map((source) => data!.sources.find((s) => s.source === source) ?? { source, visits: 0, visitors: 0, enquiries: 0 }),
+			...data.sources.filter((s) => !MAIN.includes(s.source)),
+		]
+	: [];
+const most = Math.max(1, ...sources.map((s) => s.visits));
+const projectName = (id: string) => projects.find((p) => p.slug === id)?.name ?? id;
+const cards = data
+	? [
+			['Total visits', data.visits],
+			['Unique visitors', data.visitors],
+			['Enquiries', data.enquiries],
+			['Résumé downloads', data.resumeDownloads],
+			['Contact conversion', data.conversionRate === null ? '—' : `${data.conversionRate.toFixed(1)}%`],
+		]
+	: [];
+const ACTIONS = [
+	['page_view', 'Page views'],
+	['contact_form_start', 'Contact form started'],
+	['contact_form_submit', 'Contact form submitted'],
+	['contact_form_success', 'Messages accepted'],
+	['resume_download', 'Résumé downloads'],
+	['linkedin_click', 'LinkedIn clicks'],
+	['github_click', 'GitHub clicks'],
+	['email_click', 'Email clicks'],
+	['project_demo_click', 'Demo clicks'],
+	['external_link_click', 'Other outbound clicks'],
+];
+---
+
+<AdminLayout title="Overview">
+	<div class="heading">
+		<h1>Overview</h1>
+		<form method="get" class="filters">
+			<RangeFields range={range} />
+			<button>Apply</button>
+		</form>
+	</div>
+
+	{retried !== null && <p class="notice" role="status">{retried === '-1' ? 'Retry could not run.' : `Retried ${retried} email(s).`}</p>}
+	{!data && <p class="alert" role="alert">The data could not be loaded. Check the database settings and try again.</p>}
+
+	{
+		data && (
+			<>
+				<ul class="cards">
+					{cards.map(([name, value]) => (
+						<li>
+							<span>{name}</span>
+							<strong>{value}</strong>
+						</li>
+					))}
+				</ul>
+				<p class="muted small">
+					Visits, visitors and clicks include only people who allowed statistics. Visitors are counted by a random browser
+					id. Enquiries include everyone. Conversion is the share of counted visits that sent a message.
+				</p>
+
+				{(emailProblems.failed > 0 || emailProblems.waiting > 0) && (
+					<section class="panel warn">
+						<h2>Email delivery needs attention</h2>
+						<p>
+							{emailProblems.failed} failed and {emailProblems.waiting} waiting to be sent, across all dates. Open an
+							enquiry to see why.
+						</p>
+						{emailProblems.waiting > 0 && (
+							<form method="post">
+								<button>Send waiting emails now</button>
+							</form>
+						)}
+					</section>
+				)}
+
+				<section class="panel">
+					<h2>Enquiries</h2>
+					<ul class="chips">
+						{Object.entries(data.statuses).map(([status, total]) => (
+							<li>
+								<a href={`/admin/enquiries?status=${encodeURIComponent(status)}&range=${range.key}&from=${range.fromDay}&to=${range.toDay}`}>
+									{status} <strong>{total}</strong>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+
+				<section class="panel">
+					<h2>Traffic sources</h2>
+					<div class="scroll">
+						<table>
+							<thead>
+								<tr><th>Source</th><th class="num">Visits</th><th class="num">Visitors</th><th class="num">Enquiries</th></tr>
+							</thead>
+							<tbody>
+								{sources.map((s) => (
+									<tr>
+										<th scope="row">
+											{sourceLabel(s.source)}
+											<span class="bar" style={`width:${(s.visits / most) * 100}%`} />
+										</th>
+										<td class="num">{s.visits}</td>
+										<td class="num">{s.visitors}</td>
+										<td class="num">{s.enquiries}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="panel">
+					<h2>Project performance</h2>
+					{data.projects.length ? (
+						<div class="scroll">
+							<table>
+								<thead>
+									<tr><th>Project</th><th class="num">Views</th><th class="num">Visits that viewed</th><th class="num">GitHub</th><th class="num">Demo</th></tr>
+								</thead>
+								<tbody>
+									{data.projects.map((p) => (
+										<tr><th scope="row">{projectName(p.project)}</th><td class="num">{p.views}</td><td class="num">{p.viewers}</td><td class="num">{p.github}</td><td class="num">{p.demo}</td></tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					) : (
+						<p class="empty">No project views in this period yet.</p>
+					)}
+				</section>
+
+				<div class="columns">
+					<section class="panel">
+						<h2>Campaigns</h2>
+						{data.campaigns.length ? (
+							<div class="scroll">
+								<table>
+									<thead><tr><th>Campaign</th><th>Source</th><th class="num">Visits</th></tr></thead>
+									<tbody>
+										{data.campaigns.map((c) => (
+											<tr><th scope="row">{c.campaign}</th><td>{[sourceLabel(c.source), c.medium].filter(Boolean).join(' · ')}</td><td class="num">{c.visits}</td></tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						) : (
+							<p class="empty">No campaign links used yet. Add <code>?utm_source=linkedin&amp;utm_campaign=name</code> to links you share.</p>
+						)}
+					</section>
+					<section class="panel">
+						<h2>Interactions</h2>
+						<div class="scroll">
+							<table>
+								<thead><tr><th>Action</th><th class="num">Total</th></tr></thead>
+								<tbody>
+									{ACTIONS.map(([name, text]) => (
+										<tr><th scope="row">{text}</th><td class="num">{data!.actions[name!]?.total ?? 0}</td></tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					</section>
+				</div>
+			</>
+		)
+	}
+</AdminLayout>

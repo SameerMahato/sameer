@@ -1,0 +1,11 @@
+---
+import type { Delivery } from '../../server/enquiries.ts';
+interface Props {
+	delivery: Delivery;
+}
+const { delivery } = Astro.props;
+// "Sent" means the mail server accepted it. Final delivery cannot be confirmed.
+const text = { pending: 'Pending', retrying: 'Retrying', sent: 'Sent', failed: 'Failed' }[delivery.status];
+---
+
+<span class={`badge email-${delivery.status}`}>{delivery.kind === 'owner' ? 'To you' : 'To visitor'}: {text}</span>

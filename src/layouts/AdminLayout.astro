@@ -1,0 +1,66 @@
+---
+import '../styles/admin.css';
+
+interface Props {
+	title: string;
+	signedIn?: boolean;
+}
+
+const { title, signedIn = true } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '');
+const links = [
+	{ href: '/admin', label: 'Overview', current: path === '/admin' },
+	{ href: '/admin/enquiries', label: 'Enquiries', current: path.startsWith('/admin/enquiries') },
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title} | Dashboard</title>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="top">
+			<a class="brand" href="/admin">Sameer<span>©</span> <small>Dashboard</small></a>
+			{
+				signedIn && (
+					<nav aria-label="Dashboard">
+						{links.map((link) => (
+							<a href={link.href} aria-current={link.current ? 'page' : undefined}>
+								{link.label}
+							</a>
+						))}
+						<form method="post" action="/admin/logout">
+							<button class="ghost">Sign out</button>
+						</form>
+					</nav>
+				)
+			}
+		</header>
+		<main id="main"><slot /></main>
+		<script is:inline>
+			// Your own visits should not count in the statistics.
+			try {
+				localStorage.setItem('analytics-consent', '"denied"');
+				localStorage.removeItem('analytics-visitor');
+			} catch (e) {}
+			// Show that a submitted action is in progress and block double presses.
+			document.addEventListener('submit', (event) => {
+				const form = event.target;
+				if (form.dataset.busy) return event.preventDefault();
+				form.dataset.busy = 'true';
+				const button = event.submitter;
+				if (button) {
+					button.setAttribute('aria-disabled', 'true');
+					button.textContent = 'Working…';
+				}
+			});
+			addEventListener('pageshow', (event) => event.persisted && location.reload());
+		</script>
+	</body>
+</html>

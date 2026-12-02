@@ -1,0 +1,30 @@
+Third-party asset licenses
+==========================
+
+This website includes template images, typefaces, and icons.
+Review each provider's terms before reusing or redistributing those assets
+in a client project.
+
+Images
+------
+Template imagery used on this website comes from Magnific.
+
+- Magnific:
+  https://www.magnific.com/ai/docs/licenses-attribution
+
+Fonts
+-----
+This website uses Albert Sans (weights 400 Regular and 600 Semibold) across the
+template via `@fontsource/albert-sans`. Check the font license before
+redistributing the typeface outside this template package.
+
+- Albert Sans:
+  https://fonts.google.com/specimen/Albert+Sans/license
+
+Icons
+-----
+Interface icons in the demo are sourced from Remix Icon. Confirm the license
+terms before using them in commercial or redistributed work.
+
+- Remix Icon:
+  https://remixicon.com/license

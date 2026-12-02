@@ -1,0 +1,40 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+	project: Project;
+	headingLevel?: 'h2' | 'h3';
+	/** Load straight away when the card is visible as the page opens. */
+	eager?: boolean;
+}
+
+const { project, headingLevel: Heading = 'h3', eager = false } = Astro.props;
+---
+
+<a class="project-card" href={`/works/${project.slug}`}>
+	<div class="project-card__device">
+		<div class="project-card__screen">
+			<img
+				src={project.card.src}
+				srcset={project.card.srcset}
+				sizes="(max-width: 700px) 17rem, 19rem"
+				alt={project.card.alt}
+				width="603"
+				height="1311"
+				loading={eager ? 'eager' : 'lazy'}
+				fetchpriority={eager ? 'high' : undefined}
+				decoding="async"
+			/>
+		</div>
+		<span class="project-card__pill" aria-hidden="true">{project.name}</span>
+		<span class="project-card__arrow" aria-hidden="true">
+			<img src="/images/works/work-arrow.png" alt="" width="73" height="50" />
+		</span>
+	</div>
+	<Heading class="visually-hidden">{project.name}</Heading>
+	<p class="project-card__tagline">{project.tagline}</p>
+	<ul class="tag-list" aria-label={`${project.name} technologies`}>
+		{project.cardStack.map((tech) => <li>{tech}</li>)}
+	</ul>
+	<span class="project-card__more">Read case study</span>
+</a>

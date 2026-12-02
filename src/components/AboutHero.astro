@@ -1,0 +1,111 @@
+---
+import SiteNavbar from './SiteNavbar.astro';
+
+import { socialLinks } from '../data/site';
+---
+
+<section class="about-hero">
+	<SiteNavbar />
+
+	<div class="about-hero__body container">
+		<div class="about-hero__center">
+			<div class="about-hero__portrait-wrap">
+				<div class="about-hero__portrait-frame">
+					<img
+						class="about-hero__vector"
+						src="/images/about-hero/about-vector.svg"
+						alt=""
+						width="700"
+						height="472"
+						aria-hidden="true"
+					/>
+					<img
+						class="about-hero__portrait"
+						src="/images/profile/sameer-mahato-about.webp"
+						srcset="/images/profile/sameer-mahato-about-480.webp 480w, /images/profile/sameer-mahato-about.webp 900w"
+						sizes="18rem"
+						fetchpriority="high"
+						alt="Sameer Mahato"
+						width="900"
+						height="887"
+						decoding="async"
+					/>
+				</div>
+				<div class="about-hero__chat" aria-label="Hello!">
+					<img
+						src="/images/about-hero/chat-shape.svg"
+						alt=""
+						width="100"
+						height="100"
+						aria-hidden="true"
+					/>
+					<span>Hello!</span>
+				</div>
+			</div>
+
+			<h1 class="about-hero__title">
+				<span>Hi, I&rsquo;m</span>
+				<span><strong>Sameer Mahato</strong></span>
+			</h1>
+
+			<p class="about-hero__description">
+				A mobile developer focused on iOS. B.Tech in Computer Science, Lovely Professional University, 2026.
+			</p>
+		</div>
+
+		<div class="about-hero__bottom">
+			<p class="about-hero__location">
+				<svg viewBox="0 0 48 48" aria-hidden="true">
+					<path
+						fill-rule="evenodd"
+						clip-rule="evenodd"
+						d="M4.5 21C4.5 10.2304 13.2304 1.5 24 1.5C34.7696 1.5 43.5 10.2304 43.5 21C43.5 27.9874 39.8944 33.8651 35.9742 38.2028C32.0417 42.5541 27.6477 45.5189 25.7366 46.709C24.6646 47.3765 23.3354 47.3765 22.2634 46.709C20.3523 45.5189 15.9583 42.5541 12.0258 38.2028C8.1056 33.8651 4.5 27.9874 4.5 21ZM24 29C28.4183 29 32 25.4183 32 21C32 16.5817 28.4183 13 24 13C19.5817 13 16 16.5817 16 21C16 25.4183 19.5817 29 24 29Z"
+					></path>
+				</svg>
+				<span>Phagwara, Punjab</span>
+			</p>
+
+			<ul class="site-header__socials about-hero__socials" aria-label="Social media">
+				{
+					socialLinks.map((social) => (
+						<li>
+							<a
+								class="site-header__social"
+								href={social.href}
+								aria-label={social.label}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<span class="site-header__social-clip">
+									<span class="site-header__social-track">
+										<span class="site-header__social-icon">
+											<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+												<use href={`#site-social-${social.icon}`}></use>
+											</svg>
+										</span>
+										<span class="site-header__social-icon" aria-hidden="true">
+											<svg viewBox="0 0 24 24" fill="currentColor">
+												<use href={`#site-social-${social.icon}`}></use>
+											</svg>
+										</span>
+									</span>
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+
+			<p class="about-hero__scroll">
+				<span>Scroll to Explore</span>
+				<img
+					src="/images/about-hero/mouse-shape.svg"
+					alt=""
+					width="48"
+					height="48"
+					aria-hidden="true"
+				/>
+			</p>
+		</div>
+	</div>
+</section>

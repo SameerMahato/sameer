@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import Footer from '../../components/Footer.astro';
+import SiteNavbar from '../../components/SiteNavbar.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects } from '../../data/projects';
+---
+
+<BaseLayout
+	title="iOS Projects"
+	description="iOS app case studies by Sameer Mahato: FraudLens (SwiftUI, Firebase, Gemini), HealthSync (UIKit) and ExpenseTracker (SwiftData, Swift Charts)."
+>
+	<div class="works-directory">
+		<SiteNavbar />
+		<section class="works-directory__content container" aria-labelledby="works-directory-title">
+			<header class="works-directory__header">
+				<p class="works-directory__period"><span>(</span>2026<span>)</span></p>
+				<h1 id="works-directory-title">iOS <span>Projects</span></h1>
+				<p>
+					Native apps built in Swift, covering SwiftUI, UIKit, Firebase and on-device data. Open a project
+					for the problem, engineering decisions and source code.
+				</p>
+			</header>
+			<div class="project-row">
+				{projects.map((project, index) => <ProjectCard project={project} headingLevel="h2" eager={index === 0} />)}
+			</div>
+		</section>
+	</div>
+	<CallToAction />
+	<Footer />
+</BaseLayout>

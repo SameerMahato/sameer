@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Footer from '../../components/Footer.astro';
+import SiteNavbar from '../../components/SiteNavbar.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+	return projects.map((project, index) => ({
+		params: { slug: project.slug },
+		props: { project, next: projects[(index + 1) % projects.length] },
+	}));
+}
+
+interface Props {
+	project: Project;
+	next: Project;
+}
+
+const { project, next } = Astro.props;
+---
+
+<BaseLayout
+	title={`${project.name} — iOS Case Study`}
+	description={`${project.name}: ${project.tagline} Built with ${project.cardStack.join(', ')}.`}
+>
+	<article class="work-detail" data-project={project.slug}>
+		<SiteNavbar class="work-detail__nav" />
+
+		<header class="case-hero container">
+			<p class="case-hero__back"><a class="text-link" href="/works">← All projects</a></p>
+			<h1 class="case-hero__title">{project.name}</h1>
+			<p class="case-hero__tagline">{project.tagline}</p>
+			<div class="case-hero__media" role="region" tabindex="0" aria-label={`${project.name} screenshots`}>
+				{
+					project.heroScreens.map((screen, index) => (
+						<div class="phone">
+							<img
+								src={screen.src}
+								srcset={screen.srcset}
+								sizes="(max-width: 700px) 62vw, 16rem"
+								alt={screen.alt}
+								width="603"
+								height="1311"
+								fetchpriority={index === 0 ? 'high' : undefined}
+								decoding="async"
+							/>
+						</div>
+					))
+				}
+			</div>
+			<div class="case-meta">
+				<p><span>Timeline</span>{project.timeline}</p>
+				<p class="case-meta__stack"><span>Stack</span>{project.stack.join(' · ')}</p>
+				<a class="case-meta__link" href={project.repo} target="_blank" rel="noopener noreferrer">View code</a>
+			</div>
+		</header>
+
+		<section class="case-section case-split container" aria-label="Problem and solution">
+			<div>
+				<h2>The <strong>problem</strong></h2>
+				<p>{project.problem}</p>
+			</div>
+			<div>
+				<h2>The <strong>solution</strong></h2>
+				<p>{project.solution}</p>
+			</div>
+		</section>
+
+		<section class="case-section container" aria-labelledby="case-highlights">
+			<h2 id="case-highlights">Engineering <strong>highlights</strong></h2>
+			<ul class="case-highlights">
+				{
+					project.highlights.map((item) => (
+						<li>
+							<h3>{item.title}</h3>
+							<p>{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="case-section case-split container" aria-labelledby="case-architecture">
+			<div>
+				<h2 id="case-architecture">How it <strong>fits together</strong></h2>
+				<ol class="case-flow">
+					{project.flow.map((step) => <li>{step}</li>)}
+				</ol>
+			</div>
+			<pre class="case-structure" aria-label="Project structure"><code>{project.structure}</code></pre>
+		</section>
+
+		<section class="case-section case-split container" aria-label="Contribution and trade-offs">
+			<div>
+				<h2>My <strong>contribution</strong></h2>
+				<p>{project.contribution}</p>
+			</div>
+			<div>
+				<h2>Trade-offs &amp; <strong>next</strong></h2>
+				<ul class="case-list">
+					{project.tradeoffs.map((item) => <li>{item}</li>)}
+				</ul>
+			</div>
+		</section>
+
+		<section class="case-section container" aria-labelledby="case-screens">
+			<h2 id="case-screens">More <strong>screens</strong></h2>
+			<div class="case-screens">
+				{
+					project.screens.map((screen) => (
+						<figure>
+							<div class="phone">
+								<img src={screen.src} srcset={screen.srcset} sizes="15rem" alt={screen.alt} width="603" height="1311" loading="lazy" decoding="async" />
+							</div>
+							<figcaption>{screen.caption}</figcaption>
+						</figure>
+					))
+				}
+			</div>
+		</section>
+
+		<nav class="case-next container" aria-label="Next project">
+			<p>Next project</p>
+			<a class="work-detail__next-link" href={`/works/${next.slug}`}>{next.name}</a>
+		</nav>
+	</article>
+
+	<Footer />
+</BaseLayout>

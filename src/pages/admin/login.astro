@@ -1,0 +1,48 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { verifyPassword } from '../../lib/auth.ts';
+import { isSignedIn, safeNext, signIn } from '../../server/auth.ts';
+import { config } from '../../server/env.ts';
+import { anonymousKey, rateLimit } from '../../server/rate-limit.ts';
+import { clientAddress } from '../../server/http.ts';
+
+export const prerender = false;
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+if (isSignedIn(Astro.cookies)) return Astro.redirect(next, 303);
+
+let error = '';
+if (Astro.request.method === 'POST') {
+	const wait =
+		(await rateLimit(anonymousKey('login', clientAddress(Astro)), 5, 15 * 60_000)) ||
+		(await rateLimit('login:all', 30, 15 * 60_000));
+	if (wait) {
+		error = `Too many attempts. Try again in ${Math.ceil(wait / 60)} minutes.`;
+		Astro.response.status = 429;
+	} else {
+		const form = await Astro.request.formData().catch(() => null);
+		const password = String(form?.get('password') ?? '');
+		if (password && password.length <= 200 && verifyPassword(password, config.adminPasswordHash!)) {
+			signIn(Astro.cookies);
+			return Astro.redirect(next, 303);
+		}
+		error = 'That password is not correct.';
+		Astro.response.status = 401;
+	}
+}
+---
+
+<AdminLayout title="Sign in" signedIn={false}>
+	<section class="panel login">
+		<h1>Sign in</h1>
+		<p class="muted">This area is private.</p>
+		{error && <p class="alert" role="alert">{error}</p>}
+		<form method="post" class="stack">
+			<label>
+				<span>Password</span>
+				<input type="password" name="password" autocomplete="current-password" required autofocus maxlength="200" />
+			</label>
+			<button>Sign in</button>
+		</form>
+	</section>
+</AdminLayout>

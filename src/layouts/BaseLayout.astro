@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+import SocialSprite from '../components/SocialSprite.astro';
+import Analytics from '../components/Analytics.astro';
+import { site } from '../data/site';
+
+interface Props {
+	title: string;
+	description: string;
+	/** Use the title as-is instead of appending the site name. */
+	rawTitle?: boolean;
+	/** Keep the page out of search results. */
+	noindex?: boolean;
+}
+
+const { title, description, rawTitle = false, noindex = false } = Astro.props;
+const pageTitle = rawTitle ? title : `${title} | ${site.name}, iOS Developer`;
+
+// Set `site` in astro.config.mjs to the live domain to get absolute URLs and a canonical tag.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-image.jpg';
+
+const personSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: site.name,
+	jobTitle: site.role,
+	email: `mailto:${site.email}`,
+	address: { '@type': 'PostalAddress', addressLocality: 'Phagwara', addressRegion: 'Punjab', addressCountry: 'IN' },
+	alumniOf: 'Lovely Professional University',
+	knowsAbout: ['iOS development', 'Swift', 'SwiftUI', 'UIKit', 'Firebase', 'Mobile application development'],
+	sameAs: [site.linkedin, site.github],
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="theme-color" content="#0c1212" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content={site.name} />
+		{noindex && <meta name="robots" content="noindex" />}
+		{canonical && !noindex && <link rel="canonical" href={canonical} />}
+		{canonical && <meta property="og:url" content={canonical} />}
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={site.name} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Sameer Mahato, iOS and mobile developer, with screens from three apps" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImage} />
+		<script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
+	</head>
+	<body>
+		<a class="skip-link" href="#content">Skip to content</a>
+		<SocialSprite />
+		<div class="page-bg" aria-hidden="true"></div>
+		<main id="content">
+			<slot />
+		</main>
+		<Analytics />
+	</body>
+</html>

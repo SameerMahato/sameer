@@ -1,0 +1,70 @@
+---
+const services = [
+	{
+		title: 'Native iOS',
+		description: 'Building screens and app behaviour with Apple frameworks.',
+		tools: ['Swift', 'SwiftUI', 'UIKit', 'Xcode', 'SwiftData', 'Core Data', 'Vision', 'Swift Charts'],
+		icon: '/images/services/service-01.svg',
+		color: '#D4EF6D',
+	},
+	{
+		title: 'Architecture',
+		description: 'Keeping UI, logic and data separate so code can change safely.',
+		tools: ['MVVM', 'MVC', 'Clean Architecture', 'async/await', 'Dependency injection', 'Swift Testing'],
+		icon: '/images/services/service-02.svg',
+		color: '#FFA59C',
+	},
+	{
+		title: 'Backend & APIs',
+		description: 'Connecting apps to authentication, data and remote services.',
+		tools: ['Firebase Auth', 'Firestore', 'Cloud Functions', 'REST APIs', 'Gemini API'],
+		icon: '/images/services/service-03.svg',
+		color: '#EABA2B',
+	},
+	{
+		title: 'Workflow',
+		description: 'Everyday tools, plus the cross-platform stack I am learning next.',
+		tools: ['Git', 'GitHub', 'Git Flow', 'SPM', 'VS Code', 'Learning: Flutter', 'Learning: Dart'],
+		icon: '/images/services/service-04.svg',
+		color: '#7772FF',
+	},
+] as const;
+---
+
+<section class="services" aria-labelledby="services-heading">
+	<div class="container">
+		<h2 class="services__title" id="services-heading">
+			<span>Technical</span>
+			<span class="services__title-accent">Toolkit</span>
+		</h2>
+
+		<div class="services__grid">
+			{
+				services.map((service) => (
+					<article class="services__card" style={`--service-color: ${service.color}`}>
+						<div class="services__card-frame">
+							<div class="services__shape" aria-hidden="true" />
+							<div class="services__outline">
+								<img
+									class="services__icon"
+									src={service.icon}
+									alt=""
+									width="300"
+									height="221"
+									loading="lazy"
+									decoding="async"
+									aria-hidden="true"
+								/>
+								<h3>{service.title}</h3>
+								<p>{service.description}</p>
+								<ul class="services__tools">
+									{service.tools.map((tool) => <li>{tool}</li>)}
+								</ul>
+							</div>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>

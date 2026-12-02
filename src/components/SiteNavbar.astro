@@ -1,0 +1,27 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+	class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const navClass = ['site-header__bar', 'container', className].filter(Boolean).join(' ');
+---
+
+<nav class={navClass} aria-label="Primary navigation">
+	<a class="site-header__logo" href="/" aria-label="Sameer Mahato, home">
+		<span class="site-header__logo-track">
+			<span class="site-header__logo-text">Sameer©</span>
+			<span class="site-header__logo-text site-header__logo-text--accent" aria-hidden="true"
+				>Sameer©</span
+			>
+		</span>
+	</a>
+	<div class="site-nav">
+		<a class="site-nav__link site-nav__link--wide" href="/works">Projects</a>
+		<a class="site-nav__link site-nav__link--wide" href="/about">About</a>
+		<a class="site-nav__link" href={site.resume} target="_blank" rel="noopener">Résumé</a>
+		<a class="site-header__cta" href="/contact">Get in touch</a>
+	</div>
+</nav>

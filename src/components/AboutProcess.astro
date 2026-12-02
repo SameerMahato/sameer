@@ -1,0 +1,49 @@
+---
+const steps = [
+	{
+		number: '(01)',
+		title: 'Real conditions',
+		description:
+			'Networks drop, sessions expire and input is messy. Loading, empty, error and retry states are part of the feature.',
+		color: '#D4EF6D',
+	},
+	{
+		number: '(02)',
+		title: 'Room to change',
+		description:
+			'Views stay simple, logic sits in testable types and services hide behind protocols, so one part can change alone.',
+		color: '#FFA59C',
+	},
+	{
+		number: '(03)',
+		title: 'Honest UX',
+		description:
+			'The interface should be clear about what the app knows. FraudLens explains risk instead of promising certainty.',
+		color: '#7772FF',
+	},
+] as const;
+---
+
+<section class="about-process" aria-labelledby="about-process-heading">
+	<div class="about-process__inner container">
+		<h2 class="about-process__title" id="about-process-heading">
+			<span>Engineering</span>
+			<span>Principles</span>
+		</h2>
+
+		<div class="about-process__grid">
+			{
+				steps.map((step) => (
+					<article class="about-process__card" style={`--process-color: ${step.color}`}>
+						<div class="about-process__shape" aria-hidden="true" />
+						<div class="about-process__outline">
+							<p class="about-process__number">{step.number}</p>
+							<h3>{step.title}</h3>
+							<p class="about-process__description">{step.description}</p>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>

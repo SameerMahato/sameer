@@ -1,0 +1,47 @@
+---
+const experiences = [
+	{
+		period: 'Jan — Jul 2026',
+		role: 'iOS Development',
+		company: 'Independent projects',
+		description:
+			'Built FraudLens, HealthSync and ExpenseTracker: SwiftUI and UIKit interfaces, Firebase authentication, API integration, local persistence, error handling and unit tests.',
+	},
+	{
+		period: 'Apr 2024 — Present',
+		role: 'Co-Founder (Remote)',
+		company: 'Scholarscribe',
+		description:
+			'Built 10+ responsive websites on Wix, WordPress and Weebly with mobile-first layouts and cross-browser checks. Run documentation, editing and quality assurance for academic content serving 500+ international students.',
+	},
+	{
+		period: 'Graduated Jun 2026',
+		role: 'B.Tech, Computer Science',
+		company: 'Lovely Professional University',
+		description:
+			'Certifications: iOS app development and Swift (Coursera), UX design foundations (Coursera), data structures and algorithms (Cipher Schools), cloud computing (NPTEL).',
+	},
+];
+---
+
+<section class="about-experience" aria-labelledby="about-experience-heading">
+	<div class="about-experience__inner">
+		<h2 class="about-experience__title" id="about-experience-heading">
+			<span>My</span>
+			<span>Experience</span>
+		</h2>
+
+		<ol class="about-experience__list">
+			{
+				experiences.map((experience) => (
+					<li class="about-experience__item">
+						<p class="about-experience__period"><span aria-hidden="true">✱</span>{experience.period}</p>
+						<p class="about-experience__role">{experience.role}</p>
+						<p class="about-experience__company">{experience.company}</p>
+						<p class="about-experience__description">{experience.description}</p>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>

@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+import SiteNavbar from '../components/SiteNavbar.astro';
+
+const licenseSources = [
+	{
+		title: 'Images',
+		description:
+			'App screenshots are from my own projects. Decorative artwork comes from a portfolio template by Weblisy; imagery is credited to Magnific.',
+		label: 'Magnific',
+		href: 'https://www.magnific.com/ai/docs/licenses-attribution',
+	},
+	{
+		title: 'Fonts',
+		description:
+			'This site uses the Albert Sans typeface.',
+		label: 'Albert Sans',
+		href: 'https://fonts.google.com/specimen/Albert+Sans/license?preview.script=Latn',
+	},
+	{
+		title: 'Icons',
+		description:
+			'Interface icons are sourced from Remix Icon.',
+		label: 'Remix Icon',
+		href: 'https://github.com/Remix-Design/RemixIcon/blob/master/License',
+	},
+] as const;
+---
+
+<BaseLayout title="Licenses" description="Credits and license information for assets used on this portfolio.">
+	<div class="licenses-page">
+		<SiteNavbar />
+
+		<section class="licenses-page__content container" aria-labelledby="licenses-title">
+			<header class="licenses-page__header">
+				<p class="licenses-page__eyebrow">Legal Information</p>
+				<h1 id="licenses-title">Licensing</h1>
+				<p>
+					Credits and license links for the artwork, typeface and icons used on this site.
+				</p>
+			</header>
+
+			<div class="licenses-page__sources">
+				{
+					licenseSources.map((source) => (
+						<section class="licenses-page__source" aria-labelledby={`license-${source.title.toLowerCase()}`}>
+							<h2 id={`license-${source.title.toLowerCase()}`}>{source.title}</h2>
+							<p>{source.description}</p>
+							<a
+								class="licenses-page__link site-footer__slide-link"
+								href={source.href}
+								target="_blank"
+								rel="noreferrer"
+							>
+								<span class="site-footer__link-clip">
+									<span class="site-footer__link-track">
+										<span class="site-footer__link-text">{source.label} ↗</span>
+										<span
+											class="site-footer__link-text site-footer__link-text--accent"
+											aria-hidden="true"
+										>
+											{source.label} ↗
+										</span>
+									</span>
+								</span>
+							</a>
+						</section>
+					))
+				}
+			</div>
+		</section>
+	</div>
+
+	<Footer />
+</BaseLayout>

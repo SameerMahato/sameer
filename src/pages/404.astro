@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+import SiteNavbar from '../components/SiteNavbar.astro';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist. Return to the home page or view the projects." noindex>
+	<div class="not-found">
+		<SiteNavbar />
+		<section class="not-found__content container" aria-labelledby="not-found-title">
+			<p class="not-found__code">404</p>
+			<h1 id="not-found-title">Page not <span>found</span></h1>
+			<p>The link may be old or mistyped.</p>
+			<div class="not-found__actions">
+				<a class="site-header__cta" href="/">Go home</a>
+				<a class="button-outline" href="/works">View projects</a>
+			</div>
+		</section>
+	</div>
+	<Footer />
+</BaseLayout>

@@ -1,0 +1,50 @@
+---
+import { PUBLIC_ANALYTICS_CONSENT as mode } from 'astro:env/client';
+---
+
+{
+	mode === 'required' && (
+		<div class="consent" role="region" aria-label="Visit statistics" data-consent hidden>
+			<p>
+				May I count your visit? Anonymous statistics only, with no cookies or ads. <a href="/privacy">Details</a>
+			</p>
+			<div>
+				<button type="button" data-consent-choice="granted">Allow</button>
+				<button type="button" data-consent-choice="denied">No thanks</button>
+			</div>
+		</div>
+	)
+}
+
+<script>
+	import {
+		CONSENT_KEY,
+		clearAnalytics,
+		consentChoice,
+		privacySignal,
+		startAnalytics,
+		trackPageView,
+	} from '../scripts/analytics.ts';
+
+	startAnalytics();
+
+	const prompt = document.querySelector<HTMLElement>('[data-consent]');
+	// Browsers asking not to be tracked are respected without a prompt.
+	if (prompt && !consentChoice() && !privacySignal()) prompt.hidden = false;
+
+	document.addEventListener('click', (event) => {
+		const button = (event.target as Element).closest<HTMLElement>('[data-consent-choice]');
+		if (!button) return;
+		const choice = button.dataset.consentChoice!;
+		try {
+			localStorage.setItem(CONSENT_KEY, JSON.stringify(choice));
+		} catch {
+			// Choice cannot be saved; nothing is tracked.
+		}
+		if (prompt) prompt.hidden = true;
+		if (choice === 'granted') trackPageView();
+		else clearAnalytics();
+		const note = document.querySelector<HTMLElement>('[data-consent-note]');
+		if (note) note.textContent = choice === 'granted' ? 'Statistics are on for this browser.' : 'Statistics are off for this browser.';
+	});
+</script>

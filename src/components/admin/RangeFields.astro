@@ -1,0 +1,16 @@
+---
+import { RANGES } from '../../lib/range.ts';
+interface Props {
+	range: { key: string; fromDay: string; toDay: string };
+}
+const { range } = Astro.props;
+---
+
+<label>
+	<span>Period</span>
+	<select name="range">
+		{Object.entries(RANGES).map(([value, text]) => <option value={value} selected={range.key === value}>{text}</option>)}
+	</select>
+</label>
+<label><span>From <small>(custom)</small></span><input type="date" name="from" value={range.fromDay} /></label>
+<label><span>To <small>(custom)</small></span><input type="date" name="to" value={range.toDay} /></label>

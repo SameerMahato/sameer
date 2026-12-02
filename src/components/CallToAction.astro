@@ -1,0 +1,140 @@
+---
+import { site } from '../data/site';
+---
+
+<section class="cta" aria-labelledby="cta-heading" data-cta-trail>
+	<div class="cta__trail" data-cta-trail-layer aria-hidden="true"></div>
+
+	<div class="container cta__inner">
+		<p class="cta__eyebrow">
+			<img
+				class="cta__eyebrow-icon"
+				src="/images/about/smile.png"
+				alt=""
+				width="60"
+				height="50"
+				aria-hidden="true"
+			/>
+			<span>Open to iOS and mobile developer roles</span>
+		</p>
+
+		<h2 class="cta__headline" id="cta-heading" aria-label="Let’s Work Together">
+			<span class="cta__line cta__line--top" aria-hidden="true">
+				<span>Let&rsquo;s</span>
+				<span class="cta__accent">Work</span>
+			</span>
+
+			<span class="cta__line cta__line--bottom" aria-hidden="true">Together</span>
+		</h2>
+
+		<p class="cta__text">Hiring, collaborating or planning a mobile app? I&rsquo;d like to hear about it.</p>
+		<div class="cta__actions">
+			<a class="cta__button" href="/contact">Get in touch</a>
+			<a class="button-outline" href={site.resume} target="_blank" rel="noopener">Résumé (PDF)</a>
+		</div>
+	</div>
+</section>
+
+<script>
+	const trailImages = [
+		'/images/cta/cta-image-01.svg',
+		'/images/cta/cta-image-02.svg',
+		'/images/cta/cta-image-03.svg',
+		'/images/cta/cta-image-04.svg',
+		'/images/cta/cta-image-05.svg',
+		'/images/cta/cta-image-06.svg',
+		'/images/cta/cta-image-07.svg',
+		'/images/cta/cta-image-08.svg',
+	] as const;
+
+	const canUseTrail = window.matchMedia(
+		'(min-width: 561px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+	);
+
+	// The animation library is only downloaded on devices where the effect can run.
+	const loadAnimation = async () => (await import('gsap')).gsap;
+
+	document.querySelectorAll<HTMLElement>('[data-cta-trail]').forEach(async (section) => {
+		if (!canUseTrail.matches || section.dataset.trailReady === 'true') return;
+		const gsap = await loadAnimation();
+		if (section.dataset.trailReady === 'true') return;
+
+		const trailLayer = section.querySelector<HTMLElement>('[data-cta-trail-layer]');
+		if (!trailLayer) return;
+
+		section.dataset.trailReady = 'true';
+
+		let imageIndex = 0;
+		let previousPosition: { x: number; y: number } | null = null;
+		const activeItems = new Set<HTMLElement>();
+
+		trailImages.forEach((src) => {
+			const image = new Image();
+			image.src = src;
+		});
+
+		section.addEventListener('mousemove', (event) => {
+			const bounds = section.getBoundingClientRect();
+			const currentPosition = {
+				x: event.clientX - bounds.left,
+				y: event.clientY - bounds.top,
+			};
+
+			if (
+				previousPosition &&
+				Math.abs(previousPosition.x - currentPosition.x) <= 100 &&
+				Math.abs(previousPosition.y - currentPosition.y) <= 100
+			) {
+				return;
+			}
+
+			previousPosition = currentPosition;
+
+			const imageWrap = document.createElement('span');
+			const image = document.createElement('img');
+			imageWrap.className = 'cta__trail-item';
+			image.src = trailImages[imageIndex];
+			image.alt = '';
+			image.decoding = 'async';
+			imageWrap.append(image);
+			trailLayer.append(imageWrap);
+			activeItems.add(imageWrap);
+
+			imageIndex = (imageIndex + 1) % trailImages.length;
+
+			if (activeItems.size > 12) {
+				const oldestItem = activeItems.values().next().value;
+				if (oldestItem) {
+					gsap.killTweensOf(oldestItem);
+					oldestItem.remove();
+					activeItems.delete(oldestItem);
+				}
+			}
+
+			gsap
+				.timeline({
+					onComplete: () => {
+						imageWrap.remove();
+						activeItems.delete(imageWrap);
+					},
+				})
+				.set(imageWrap, {
+					x: currentPosition.x,
+					y: currentPosition.y,
+					xPercent: -50,
+					yPercent: -50,
+					rotation: gsap.utils.random(-8, 8),
+				})
+				.fromTo(
+					imageWrap,
+					{ opacity: 0, scale: 0.5 },
+					{ opacity: 1, scale: 1, duration: 0.32, ease: 'power3.out' },
+				)
+				.to(image, { opacity: 0, y: '8rem', duration: 0.5, ease: 'power2.in' });
+		});
+
+		section.addEventListener('mouseleave', () => {
+			previousPosition = null;
+		});
+	});
+</script>
