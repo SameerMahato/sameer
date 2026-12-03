@@ -1,5 +1,5 @@
 ---
-import { site } from '../data/site';
+import { site, socialLinks } from '../data/site';
 
 interface Props {
 	class?: string;
@@ -7,21 +7,94 @@ interface Props {
 
 const { class: className = '' } = Astro.props;
 const navClass = ['site-header__bar', 'container', className].filter(Boolean).join(' ');
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const onProjects = path === '/works' || path.startsWith('/works/');
+const onAbout = path === '/about';
+const onContact = path === '/contact';
+
+const menuLinks = [
+	{ label: 'Home', href: '/', current: path === '/' },
+	{ label: 'Projects', href: '/works', current: onProjects },
+	{ label: 'About', href: '/about', current: onAbout },
+	{ label: 'Contact', href: '/contact', current: onContact },
+] as const;
 ---
 
-<nav class={navClass} aria-label="Primary navigation">
-	<a class="site-header__logo" href="/" aria-label="Sameer Mahato, home">
-		<span class="site-header__logo-track">
-			<span class="site-header__logo-text">Sameer©</span>
-			<span class="site-header__logo-text site-header__logo-text--accent" aria-hidden="true"
-				>Sameer©</span
+<div class="site-navbar" data-navbar>
+	<nav class={navClass} aria-label="Primary navigation">
+		<a class="site-header__logo" href="/" aria-label="Sameer Mahato, home">
+			<span class="site-header__logo-track">
+				<span class="site-header__logo-text">Sameer©</span>
+				<span class="site-header__logo-text site-header__logo-text--accent" aria-hidden="true"
+					>Sameer©</span
+				>
+			</span>
+		</a>
+		<div class="site-nav">
+			<a
+				class="site-nav__link site-nav__link--wide"
+				href="/works"
+				data-spy-link="projects"
+				aria-current={onProjects ? 'page' : undefined}>Projects</a
 			>
-		</span>
-	</a>
-	<div class="site-nav">
-		<a class="site-nav__link site-nav__link--wide" href="/works">Projects</a>
-		<a class="site-nav__link site-nav__link--wide" href="/about">About</a>
-		<a class="site-nav__link" href={site.resume} target="_blank" rel="noopener">Résumé</a>
-		<a class="site-header__cta" href="/contact">Get in touch</a>
+			<a
+				class="site-nav__link site-nav__link--wide"
+				href="/about"
+				data-spy-link="about"
+				aria-current={onAbout ? 'page' : undefined}>About</a
+			>
+			<a class="site-nav__link" href={site.resume} target="_blank" rel="noopener">Résumé</a>
+			<a class="site-header__cta" href="/contact" data-magnetic aria-current={onContact ? 'page' : undefined}
+				>Get in touch</a
+			>
+			<button
+				class="site-menu-toggle"
+				type="button"
+				aria-expanded="false"
+				aria-controls="site-menu"
+				aria-label="Open menu"
+				hidden
+			>
+				<span class="site-menu-toggle__bars" aria-hidden="true"></span>
+			</button>
+		</div>
+	</nav>
+
+	<div class="site-menu" id="site-menu" inert>
+		<nav class="site-menu__panel" aria-label="Menu">
+			<ul class="site-menu__list">
+				{
+					menuLinks.map((link, index) => (
+						<li style={`--i: ${index}`}>
+							<a href={link.href} aria-current={link.current ? 'page' : undefined}>
+								<span class="site-menu__index" aria-hidden="true">0{index + 1}</span>
+								<span class="site-menu__label">{link.label}</span>
+							</a>
+						</li>
+					))
+				}
+				<li style={`--i: ${menuLinks.length}`}>
+					<a href={site.resume} target="_blank" rel="noopener">
+						<span class="site-menu__index" aria-hidden="true">05</span>
+						<span class="site-menu__label">Résumé</span>
+					</a>
+				</li>
+			</ul>
+			<div class="site-menu__foot" style={`--i: ${menuLinks.length + 1}`}>
+				<a class="site-menu__email" href={`mailto:${site.email}`}>{site.email}</a>
+				<ul class="site-menu__socials">
+					{
+						socialLinks.map((social) => (
+							<li>
+								<a href={social.href} target="_blank" rel="noopener noreferrer">
+									{social.label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</nav>
 	</div>
-</nav>
+</div>

@@ -6,12 +6,17 @@ interface Props {
 	headingLevel?: 'h2' | 'h3';
 	/** Load straight away when the card is visible as the page opens. */
 	eager?: boolean;
+	/** column: the compact card used on the projects page. row and feature: editorial cards for the home page. */
+	variant?: 'column' | 'row' | 'feature';
+	/** Position in the list, shown as 01, 02, 03 on row and feature cards. */
+	index?: number;
 }
 
-const { project, headingLevel: Heading = 'h3', eager = false } = Astro.props;
+const { project, headingLevel: Heading = 'h3', eager = false, variant = 'column', index = 0 } = Astro.props;
+const editorial = variant !== 'column';
 ---
 
-<a class="project-card" href={`/works/${project.slug}`}>
+<a class:list={['project-card', editorial && `project-card--${variant}`]} href={`/works/${project.slug}`}>
 	<div class="project-card__device">
 		<div class="project-card__screen">
 			<img
@@ -31,10 +36,29 @@ const { project, headingLevel: Heading = 'h3', eager = false } = Astro.props;
 			<img src="/images/works/work-arrow.png" alt="" width="73" height="50" />
 		</span>
 	</div>
-	<Heading class="visually-hidden">{project.name}</Heading>
-	<p class="project-card__tagline">{project.tagline}</p>
-	<ul class="tag-list" aria-label={`${project.name} technologies`}>
-		{project.cardStack.map((tech) => <li>{tech}</li>)}
-	</ul>
-	<span class="project-card__more">Read case study</span>
+	<div class="project-card__body">
+		{editorial && <span class="project-card__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>}
+		<Heading class={editorial ? 'project-card__name' : 'visually-hidden'}>{project.name}</Heading>
+		<p class="project-card__tagline">{project.tagline}</p>
+		{
+			editorial && (
+				<p class="project-card__fact">
+					<strong>The problem</strong>
+					{project.problem}
+				</p>
+			)
+		}
+		{
+			variant === 'feature' && (
+				<p class="project-card__fact">
+					<strong>My part</strong>
+					{project.contribution}
+				</p>
+			)
+		}
+		<ul class="tag-list" aria-label={`${project.name} technologies`}>
+			{project.cardStack.map((tech) => <li>{tech}</li>)}
+		</ul>
+		<span class="project-card__more">Read case study</span>
+	</div>
 </a>

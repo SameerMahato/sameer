@@ -25,7 +25,8 @@ The site opens at <http://localhost:4321>. Node.js 22.12 or newer is required.
 | Name, email, links, résumé path | `src/data/site.ts` |
 | Project case studies | `src/data/projects.ts` |
 | Page sections | `src/components/` |
-| Styles | `src/styles/global.css` |
+| Styles | `src/styles/global.css` (base) and `src/styles/experience.css` (navigation, menu, showcase, motion) |
+| Interactions | `src/scripts/experience.ts` (floating bar, mobile menu, scroll reveals, cursor ring) |
 | Email designs | `src/server/email/` |
 
 Setup, environment variables and deployment are in [DEPLOYMENT.md](DEPLOYMENT.md).

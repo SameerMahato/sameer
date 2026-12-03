@@ -24,24 +24,24 @@ const services = [
 	{
 		title: 'Workflow',
 		description: 'Everyday tools, plus the cross-platform stack I am learning next.',
-		tools: ['Git', 'GitHub', 'Git Flow', 'SPM', 'VS Code', 'Learning: Flutter', 'Learning: Dart'],
+		tools: ['Git', 'GitHub', 'Git Flow', 'SPM', 'VS Code', 'Claude', 'MCP workflows', 'Learning: Flutter', 'Learning: Dart'],
 		icon: '/images/services/service-04.svg',
 		color: '#7772FF',
 	},
 ] as const;
 ---
 
-<section class="services" aria-labelledby="services-heading">
+<section class="services" id="toolkit" data-spy="toolkit" aria-labelledby="services-heading">
 	<div class="container">
-		<h2 class="services__title" id="services-heading">
+		<h2 class="services__title" id="services-heading" data-reveal>
 			<span>Technical</span>
 			<span class="services__title-accent">Toolkit</span>
 		</h2>
 
 		<div class="services__grid">
 			{
-				services.map((service) => (
-					<article class="services__card" style={`--service-color: ${service.color}`}>
+				services.map((service, index) => (
+					<article class="services__card" style={`--service-color: ${service.color}`} data-reveal data-reveal-delay={index * 110}>
 						<div class="services__card-frame">
 							<div class="services__shape" aria-hidden="true" />
 							<div class="services__outline">
@@ -65,6 +65,17 @@ const services = [
 					</article>
 				))
 			}
+		</div>
+
+		<div class="languages" data-reveal>
+			<h3>Languages</h3>
+			<ul>
+				<li>Swift</li>
+				<li>Java</li>
+				<li>C++</li>
+				<li>SQL</li>
+				<li class="is-learning">Dart<small>learning</small></li>
+			</ul>
 		</div>
 	</div>
 </section>

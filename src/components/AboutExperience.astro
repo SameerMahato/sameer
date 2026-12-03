@@ -33,8 +33,8 @@ const experiences = [
 
 		<ol class="about-experience__list">
 			{
-				experiences.map((experience) => (
-					<li class="about-experience__item">
+				experiences.map((experience, index) => (
+					<li class:list={['about-experience__item', experience.period.includes('Present') && 'is-current']} data-reveal data-reveal-delay={index * 120}>
 						<p class="about-experience__period"><span aria-hidden="true">✱</span>{experience.period}</p>
 						<p class="about-experience__role">{experience.role}</p>
 						<p class="about-experience__company">{experience.company}</p>

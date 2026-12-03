@@ -22,6 +22,7 @@ const { project, next } = Astro.props;
 <BaseLayout
 	title={`${project.name} — iOS Case Study`}
 	description={`${project.name}: ${project.tagline} Built with ${project.cardStack.join(', ')}.`}
+	preloadSerif={false}
 >
 	<article class="work-detail" data-project={project.slug}>
 		<SiteNavbar class="work-detail__nav" />

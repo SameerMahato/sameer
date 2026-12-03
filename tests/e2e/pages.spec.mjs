@@ -29,8 +29,15 @@ test.describe('layout at every width', () => {
 					};
 				});
 				expect(report, `${route} at ${width}px`).toEqual({ sideScroll: 0, broken: [], logoCut: 0, headings: 1, navAtEdge: false, listingCut: 0 });
-				for (const name of ['Projects', 'About', 'Résumé', 'Get in touch']) {
-					await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name, exact: true }), `${name} at ${width}px`).toBeVisible();
+				const bar = page.getByRole('navigation', { name: 'Primary navigation' });
+				if (width <= 700) {
+					// Phones: name, call to action and a menu button share one row.
+					await expect(bar.getByRole('link', { name: 'Get in touch' }), `Get in touch at ${width}px`).toBeVisible();
+					await expect(bar.getByRole('button', { name: 'Open menu' }), `menu button at ${width}px`).toBeVisible();
+				} else {
+					for (const name of ['Projects', 'About', 'Résumé', 'Get in touch']) {
+						await expect(bar.getByRole('link', { name, exact: true }), `${name} at ${width}px`).toBeVisible();
+					}
 				}
 			}
 		});
@@ -61,6 +68,10 @@ test.describe('accessibility', () => {
 	for (const route of [...ROUTES, '/missing-page', '/admin/login']) {
 		test(`no automated WCAG violations on ${route}`, async ({ page }) => {
 			await page.goto(route);
+			// Entrance animations briefly fade text in; check the settled page, as visitors see it.
+			await page.evaluate(() =>
+				Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
+			);
 			const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
 			expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 		});

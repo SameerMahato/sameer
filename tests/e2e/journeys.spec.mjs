@@ -2,11 +2,22 @@ import { test, expect, ROUTES } from './fixtures.mjs';
 
 const nav = (page) => page.getByRole('navigation', { name: 'Primary navigation' });
 
+/** Phones reach Projects and About through the menu; larger screens through the bar. */
+async function openPage(page, name) {
+	const toggle = nav(page).getByRole('button', { name: 'Open menu' });
+	if (await toggle.isVisible()) {
+		await toggle.click();
+		await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name }).click();
+	} else {
+		await nav(page).getByRole('link', { name, exact: true }).click();
+	}
+}
+
 test('header navigation and logo work', async ({ page }) => {
 	await page.goto('/');
-	await nav(page).getByRole('link', { name: 'Projects' }).click();
+	await openPage(page, 'Projects');
 	await expect(page).toHaveURL(/\/works$/);
-	await nav(page).getByRole('link', { name: 'About' }).click();
+	await openPage(page, 'About');
 	await expect(page).toHaveURL(/\/about$/);
 	await nav(page).getByRole('link', { name: 'Get in touch' }).click();
 	await expect(page).toHaveURL(/\/contact$/);
