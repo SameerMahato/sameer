@@ -10,7 +10,9 @@ import {
 
 import {
   type MotionValue,
-  motion,
+  LazyMotion,
+  domAnimation,
+  m,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -137,7 +139,8 @@ const TimelineAnimateRow = ({
 
   const { scrollYProgress } = useScroll({
     target: localRowRef,
-    offset: ["start 85%", "start 60%"],
+    // Fully readable soon after it comes on screen: text left part-faded is hard to read.
+    offset: ["start 95%", "start 80%"],
   })
 
   const progress = useSpring(scrollYProgress, {
@@ -161,20 +164,20 @@ const TimelineAnimateRow = ({
       }}
       className={cn("relative", !isLast && "pb-10 sm:pb-16")}
     >
-      <motion.div
+      <m.div
         ref={indexRef}
         style={animate ? { opacity, y } : undefined}
         aria-hidden="true"
         className="absolute left-7 w-fit -translate-x-1/2 px-1 text-center text-lg font-semibold text-muted-foreground sm:left-9 sm:text-xl"
       >
         {index}
-      </motion.div>
-      <motion.div
+      </m.div>
+      <m.div
         style={animate ? { opacity, y: contentY } : undefined}
         className="min-w-0 pl-16 sm:pl-20"
       >
         {content}
-      </motion.div>
+      </m.div>
     </li>
   )
 }
@@ -200,7 +203,7 @@ const TimelineAnimateSegment = ({
       style={{ top: start, height: end - start }}
       className="absolute left-7 w-0.5 -translate-x-1/2 overflow-hidden bg-transparent sm:left-9"
     >
-      <motion.div
+      <m.div
         style={{ height: animate ? height : end - start }}
         className="absolute inset-x-0 top-0 w-0.5 rounded-full bg-border"
       />
@@ -284,6 +287,8 @@ const TimelineAnimate = ({
   const revealed = useTransform(scrollYProgress, [0, 1], [0, totalHeight])
 
   return (
+    // Only the animation features this timeline uses are downloaded, not the whole library.
+    <LazyMotion features={domAnimation} strict>
     <div ref={containerRef} className={cn("relative w-full", className)}>
       <ol ref={contentRef} className="relative list-none">
         <li aria-hidden="true" className="h-16 sm:h-24" />
@@ -315,6 +320,7 @@ const TimelineAnimate = ({
         />
       ))}
     </div>
+    </LazyMotion>
   )
 }
 

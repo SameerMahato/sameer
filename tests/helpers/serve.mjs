@@ -19,6 +19,15 @@ const TYPES = {
 const COMPRESSIBLE = /^(text\/|application\/(xml|json)|image\/svg)/;
 
 const app = await loadApp({ PUBLIC_SITE_URL: `http://localhost:${PORT}` });
+// The host adds these headers from vercel.json. Adding them here means the browser tests run under them.
+const vercel = JSON.parse(readFileSync(fileURLToPath(new URL('../../vercel.json', import.meta.url)), 'utf8'));
+const hostHeaders = (vercel.headers ?? []).map((rule) => ({ match: new RegExp(`^${rule.source}$`), headers: rule.headers }));
+const withHostHeaders = (pathname, headers) => {
+	for (const rule of hostHeaders) {
+		if (rule.match.test(pathname)) for (const { key, value } of rule.headers) headers[key.toLowerCase()] = value;
+	}
+	return headers;
+};
 // The build says which addresses run on the server; anything else is the 404 page.
 const config = JSON.parse(readFileSync(fileURLToPath(new URL('../../.vercel/output/config.json', import.meta.url)), 'utf8'));
 const serverRoutes = config.routes.filter((route) => route.dest === '_render').map((route) => new RegExp(route.src));
@@ -56,10 +65,10 @@ createServer(async (req, res) => {
 		const file = req.method === 'GET' || req.method === 'HEAD' ? staticFile(url.pathname) : null;
 		if (file) {
 			const cache = url.pathname.startsWith('/_astro/') ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate';
-			return send(req, res, 200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': cache }, readFileSync(file));
+			return send(req, res, 200, withHostHeaders(url.pathname, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': cache }), readFileSync(file));
 		}
 		if (!serverRoutes.some((route) => route.test(url.pathname))) {
-			return send(req, res, 404, { 'content-type': TYPES['.html'] }, readFileSync(join(root, '404.html')));
+			return send(req, res, 404, withHostHeaders(url.pathname, { 'content-type': TYPES['.html'] }), readFileSync(join(root, '404.html')));
 		}
 		const chunks = [];
 		for await (const chunk of req) chunks.push(chunk);

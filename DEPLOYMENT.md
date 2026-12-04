@@ -75,7 +75,7 @@ Tables are created automatically on first use.
 5. Check that the security headers from `vercel.json` arrive on a public page. The local tests cannot check this:
 
    ```bash
-   curl -sI https://your-domain/ | grep -iE 'x-frame-options|x-content-type|referrer-policy|permissions-policy'
+   curl -sI https://your-domain/ | grep -iE 'x-frame-options|x-content-type|referrer-policy|permissions-policy|content-security-policy'
    ```
 
 ## Retries

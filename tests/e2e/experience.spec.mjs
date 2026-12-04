@@ -263,3 +263,38 @@ test.describe('career journey', () => {
 		});
 	});
 });
+
+test('the cursor ring stops redrawing once it has caught up', async ({ page, isMobile }) => {
+	test.skip(isMobile, 'mouse only');
+	await page.addInitScript(() => {
+		window.__frames = 0;
+		const request = window.requestAnimationFrame.bind(window);
+		window.requestAnimationFrame = (callback) => request((time) => ((window.__frames += 1), callback(time)));
+	});
+	await page.goto('/privacy');
+	await page.mouse.move(300, 300);
+	await page.mouse.move(520, 420);
+	await page.waitForTimeout(1500);
+	const before = await page.evaluate(() => window.__frames);
+	await page.waitForTimeout(1000);
+	expect((await page.evaluate(() => window.__frames)) - before).toBeLessThan(5);
+});
+
+test('printing shows every section, scrolled to or not', async ({ page }) => {
+	for (const route of ['/', '/about']) {
+		await page.goto(route);
+		await page.emulateMedia({ media: 'print' });
+		await expect
+			.poll(() => page.$$eval('[data-reveal], #education li > div', (items) => items.filter((item) => item.offsetParent && Number(getComputedStyle(item).opacity) < 1).length), { message: route })
+			.toBe(0);
+		await page.emulateMedia({ media: 'screen' });
+	}
+});
+
+test('the last career step is readable once it is on screen', async ({ page }) => {
+	await page.goto('/');
+	const last = page.locator('#education li').last();
+	await last.scrollIntoViewIfNeeded();
+	await page.locator('#education h3').last().evaluate((title) => title.scrollIntoView({ block: 'center', behavior: 'instant' }));
+	await expect.poll(() => last.locator('> div').last().evaluate((box) => Number(getComputedStyle(box).opacity))).toBeGreaterThan(0.99);
+});

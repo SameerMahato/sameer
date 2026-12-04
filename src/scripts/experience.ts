@@ -186,22 +186,25 @@ function setupCursor() {
 	let rx = x;
 	let ry = y;
 	let frame = 0;
+	let placed = false;
 	const loop = () => {
 		rx += (x - rx) * 0.2;
 		ry += (y - ry) * 0.2;
 		ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) translate(-50%, -50%)`;
-		frame = requestAnimationFrame(loop);
+		// Rest once the ring has caught up, instead of redrawing every frame for as long as the page is open.
+		frame = Math.abs(x - rx) < 0.1 && Math.abs(y - ry) < 0.1 ? 0 : requestAnimationFrame(loop);
 	};
 	window.addEventListener(
 		'pointermove',
 		(event) => {
 			x = event.clientX;
 			y = event.clientY;
-			if (!frame) {
+			if (!placed) {
 				rx = x;
 				ry = y;
-				frame = requestAnimationFrame(loop);
+				placed = true;
 			}
+			if (!frame) frame = requestAnimationFrame(loop);
 			ring.classList.add('is-visible');
 			const target = event.target as Element | null;
 			ring.classList.toggle('is-link', !!target?.closest('a, button, summary, [role="button"]'));

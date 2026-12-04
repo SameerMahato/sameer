@@ -1144,3 +1144,19 @@ html.reveal-failsafe [data-reveal] {
 		margin: 0 auto 0 0;
 	}
 }
+
+/* Printing or saving as PDF: nothing waits for a scroll to appear. */
+@media print {
+	html.js [data-reveal],
+	#education li > div {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+}
+
+/* Phones: the career section lines up with the other sections' side margins. */
+@media (max-width: 700px) {
+	.edu-journey > div {
+		padding-inline: var(--container-pad-x);
+	}
+}

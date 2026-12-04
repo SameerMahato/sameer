@@ -1,6 +1,6 @@
 export const site = {
 	name: 'Sameer Mahato',
-	role: 'Mobile Software Developer',
+	role: 'iOS Developer',
 	location: 'Chandigarh, India',
 	email: 'sameermahato793@gmail.com',
 	linkedin: 'https://www.linkedin.com/in/sameer3131',
