@@ -47,9 +47,16 @@ const personSchema = {
 		{preloadSerif && <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />}
 		<script is:inline>
 			document.documentElement.classList.add('js');
+			// Reserve the gallery's space early where it will run, so nothing shifts when it loads.
+			if (window.WebGL2RenderingContext && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				document.documentElement.classList.add('has-gallery');
+			}
 			// If the page script ever fails to load, show everything instead of leaving it hidden.
 			setTimeout(function () {
-				if (!window.__experience) document.documentElement.classList.add('reveal-failsafe');
+				if (!window.__experience) {
+					document.documentElement.classList.add('reveal-failsafe');
+					document.documentElement.classList.remove('has-gallery');
+				}
 			}, 3500);
 		</script>
 		<meta name="generator" content={Astro.generator} />

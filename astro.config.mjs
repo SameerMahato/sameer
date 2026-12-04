@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
 
 const secret = () => envField.string({ context: 'server', access: 'secret', optional: true });
 
@@ -12,6 +14,8 @@ export default defineConfig({
 		(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined),
 	// Public pages stay static; the API and /admin run on the server.
 	adapter: vercel(),
+	// React is only used for interactive islands, such as the project gallery.
+	integrations: [react()],
 	env: {
 		schema: {
 			// Server settings are read at runtime only. See .env.example.
@@ -40,6 +44,7 @@ export default defineConfig({
 		port: 4321,
 	},
 	vite: {
+		plugins: [tailwindcss()],
 		server: {
 			allowedHosts: true,
 			watch: {

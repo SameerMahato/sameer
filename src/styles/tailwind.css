@@ -1,0 +1,9 @@
+/*
+ * Tailwind utilities for the React components only. Tailwind's base reset (preflight) is left out
+ * on purpose, so the site's own styles in global.css are not changed.
+ */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '../components/ui';
+@source '../components/ProjectsGallery.tsx';

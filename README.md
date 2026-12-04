@@ -27,6 +27,8 @@ The site opens at <http://localhost:4321>. Node.js 22.12 or newer is required.
 | Page sections | `src/components/` |
 | Styles | `src/styles/global.css` (base) and `src/styles/experience.css` (navigation, menu, showcase, motion) |
 | Interactions | `src/scripts/experience.ts` (floating bar, mobile menu, scroll reveals, cursor ring) |
+| Project gallery (home) | `src/components/ProjectsGallery.tsx`, `src/components/ui/arc-gallery.tsx` (React + Tailwind) |
+| Project cover images | `node scripts/project-covers.mjs` redraws them from the app screenshots |
 | Email designs | `src/server/email/` |
 
 Setup, environment variables and deployment are in [DEPLOYMENT.md](DEPLOYMENT.md).

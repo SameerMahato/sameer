@@ -205,7 +205,8 @@ function setupCursor() {
 			ring.classList.add('is-visible');
 			const target = event.target as Element | null;
 			ring.classList.toggle('is-link', !!target?.closest('a, button, summary, [role="button"]'));
-			ring.classList.toggle('is-text', !!target?.closest('input, textarea, select'));
+			// The project gallery draws its own pointer button, so the ring steps aside there.
+			ring.classList.toggle('is-text', !!target?.closest('input, textarea, select, [data-gallery]'));
 		},
 		{ passive: true },
 	);

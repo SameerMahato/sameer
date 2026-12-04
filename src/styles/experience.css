@@ -24,6 +24,11 @@ html.menu-open {
 	overflow: hidden;
 }
 
+/* The statistics question waits while the menu is open, so it never covers the menu's links. */
+html.menu-open .consent {
+	display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
@@ -85,14 +90,26 @@ html.menu-open {
 	background: rgba(12, 18, 18, 0.9);
 	box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.8);
 	transform: translate(-50%, 0);
-	transition: transform 420ms var(--ease-out);
+	transition:
+		transform 420ms var(--ease-out),
+		opacity 300ms ease;
 	animation: nav-drop 480ms var(--ease-out);
 	-webkit-backdrop-filter: blur(14px);
 	backdrop-filter: blur(14px);
 }
 
+/* Fully invisible when tucked away: phones show page content behind the status bar. */
 .site-header__bar.is-stuck.is-hidden {
+	opacity: 0;
+	pointer-events: none;
 	transform: translate(-50%, -170%);
+}
+
+/* Tabbing back into a tucked-away bar brings it into view. */
+.site-header__bar.is-stuck.is-hidden:focus-within {
+	opacity: 1;
+	pointer-events: auto;
+	transform: translate(-50%, 0);
 }
 
 .site-header__bar.is-stuck .site-header__logo {
@@ -897,4 +914,92 @@ html.reveal-failsafe [data-reveal] {
 		justify-content: flex-start;
 		gap: 1rem 1.5rem;
 	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Project gallery (home)                                                      */
+/* -------------------------------------------------------------------------- */
+
+.works__stage {
+	position: relative;
+}
+
+.works__gallery {
+	display: none;
+}
+
+/*
+ * Where the gallery runs it takes the cards' place. Its screen stays pinned while scrolling walks through
+ * every project, with the heading pinned over its top. Very short screens keep the cards.
+ */
+@media (min-height: 560px) {
+	html.has-gallery .works__stage {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	html.has-gallery .works__stage > * {
+		grid-area: 1 / 1;
+	}
+
+	html.has-gallery .works__gallery {
+		display: block;
+		height: calc(100svh + var(--gallery-steps, 2) * 75svh);
+	}
+
+	html.has-gallery .showcase {
+		display: none;
+	}
+
+	html.has-gallery .works {
+		padding-top: 0;
+		/* Jumping here lands with the screen already pinned. */
+		scroll-margin-top: -6.5rem;
+	}
+
+	html.has-gallery .works__intro {
+		position: sticky;
+		z-index: 1;
+		top: 0;
+		align-self: start;
+		height: 100svh;
+		/* Always clear of the floating navigation bar, also on short screens. */
+		padding-top: max(9svh, 5.5rem);
+		pointer-events: none;
+	}
+}
+
+.arc-gallery__links {
+	position: absolute;
+	bottom: 1.5rem;
+	left: 50%;
+	display: flex;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	transform: translateX(-50%);
+}
+
+.arc-gallery__links a {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.arc-gallery__links a:focus {
+	bottom: 0;
+	left: 50%;
+	width: max-content;
+	max-width: min(90vw, 36rem);
+	height: auto;
+	padding: 0.75rem 1.25rem;
+	border-radius: 999px;
+	background: var(--color-accent-lime);
+	color: var(--color-bg);
+	clip-path: none;
+	text-overflow: ellipsis;
+	transform: translateX(-50%);
 }

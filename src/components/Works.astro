@@ -1,20 +1,34 @@
 ---
 import ProjectCard from './ProjectCard.astro';
+import ProjectsGallery from './ProjectsGallery.tsx';
+import '../styles/tailwind.css';
 import { projects } from '../data/projects';
 import { site } from '../data/site';
 
 const [lead, ...others] = projects;
+
+const galleryItems = projects.map((project) => ({
+	image: `/images/projects/covers/${project.name.toLowerCase()}.webp`,
+	title: project.name,
+	caption: project.tagline,
+	href: `/works/${project.slug}`,
+}));
 ---
 
 <section class="works" id="projects" data-spy="projects" aria-labelledby="works-heading">
-	<div class="container">
-		<div class="works__intro" data-reveal>
+	<div class="works__stage">
+		<div class="works__intro container" data-reveal>
 			<h2 class="works__title" id="works-heading">
 				<span>Selected</span>
 				<span class="works__title-accent">Projects</span>
 			</h2>
 			<p class="works__lede">Three native iOS apps with public source code. Each has a short case study.</p>
 		</div>
+		<div class="works__gallery" data-gallery style={`--gallery-steps: ${galleryItems.length - 1}`}>
+			<ProjectsGallery items={galleryItems} client:visible={{ rootMargin: '300px' }} />
+		</div>
+	</div>
+	<div class="container">
 		<div class="showcase">
 			<div data-reveal class="showcase__lead">
 				<ProjectCard project={lead} variant="feature" index={0} />
@@ -35,3 +49,18 @@ const [lead, ...others] = projects;
 		</div>
 	</div>
 </section>
+
+<script>
+	// If the gallery's code never arrives (a failed download), bring the cards back instead of leaving a gap.
+	const slot = document.querySelector('[data-gallery]');
+	if (slot && 'IntersectionObserver' in window) {
+		const watch = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			watch.disconnect();
+			setTimeout(() => {
+				if (!slot.querySelector('canvas')) document.documentElement.classList.remove('has-gallery');
+			}, 6000);
+		});
+		watch.observe(slot);
+	}
+</script>

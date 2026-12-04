@@ -29,7 +29,8 @@ test('hero button, project cards and case studies connect', async ({ page }) => 
 	await page.goto('/');
 	await page.getByRole('link', { name: 'View projects' }).click();
 	await expect(page.locator('#projects')).toBeInViewport();
-	await page.locator('.project-card').first().click();
+	// The gallery's links are reachable by keyboard.
+	await page.locator('.arc-gallery__links a').first().press('Enter');
 	await expect(page.getByRole('heading', { level: 1, name: 'FraudLens' })).toBeVisible();
 	for (const name of ['HealthSync', 'ExpenseTracker', 'FraudLens']) {
 		await page.locator('.case-next a').click();
