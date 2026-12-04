@@ -13,9 +13,9 @@
     "astro": "astro",
     "admin:password": "node scripts/admin-password.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
-    "test:integration": "astro build && node --test \"tests/integration/*.test.mjs\"",
+    "test:integration": "PUBLIC_ANALYTICS_CONSENT=required astro build && node --test \"tests/integration/*.test.mjs\"",
     "check": "astro check",
-    "test:e2e": "PUBLIC_SITE_URL=https://portfolio.example astro build && playwright test"
+    "test:e2e": "PUBLIC_SITE_URL=https://portfolio.example PUBLIC_ANALYTICS_CONSENT=required astro build && playwright test"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

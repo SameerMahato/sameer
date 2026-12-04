@@ -35,7 +35,8 @@ export default defineConfig({
 				context: 'client',
 				access: 'public',
 				values: ['required', 'not-required', 'off'],
-				default: 'required',
+				// Statistics are off, so visitors are not asked anything. Set "required" to ask and count again.
+				default: 'off',
 			}),
 		},
 	},

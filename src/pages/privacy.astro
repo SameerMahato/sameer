@@ -3,6 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Footer from '../components/Footer.astro';
 import SiteNavbar from '../components/SiteNavbar.astro';
 import { site } from '../data/site';
+import { PUBLIC_ANALYTICS_CONSENT as mode } from 'astro:env/client';
+
+const statistics = mode !== 'off';
 ---
 
 <BaseLayout title="Privacy" description="What this portfolio collects, why, how long it is kept and how to have it removed.">
@@ -18,25 +21,37 @@ import { site } from '../data/site';
 				different period is configured.
 			</p>
 
-			<h2>Visit statistics</h2>
-			<p>
-				If you allow it, this site records pages and projects viewed, clicks on the resume and profile links, the
-				website or campaign that brought you, and whether you used a phone, tablet or computer. Two random ids are kept
-				in your browser. There are no advertising cookies, no fingerprinting, no precise location, and IP addresses are
-				not stored. A scrambled form of your address is held briefly to limit abuse. Statistics are deleted after 180
-				days unless configured otherwise.
-			</p>
-			<p>
-				If you send a message while statistics are on, your visit details are attached to that enquiry. Browsers that
-				send "Do Not Track" or "Global Privacy Control" are not counted.
-			</p>
+			{
+				statistics ? (
+					<>
+					<h2>Visit statistics</h2>
+					<p>
+						If you allow it, this site records pages and projects viewed, clicks on the resume and profile links, the
+						website or campaign that brought you, and whether you used a phone, tablet or computer. Two random ids are kept
+						in your browser. There are no advertising cookies, no fingerprinting, no precise location, and IP addresses are
+						not stored. A scrambled form of your address is held briefly to limit abuse. Statistics are deleted after 180
+						days unless configured otherwise.
+					</p>
+					<p>
+						If you send a message while statistics are on, your visit details are attached to that enquiry. Browsers that
+						send "Do Not Track" or "Global Privacy Control" are not counted.
+					</p>
 
-			<h2>Your choice</h2>
-			<div class="privacy__choice">
-				<button class="button-outline" type="button" data-consent-choice="granted">Allow statistics</button>
-				<button class="button-outline" type="button" data-consent-choice="denied">Turn statistics off</button>
-			</div>
-			<p data-consent-note role="status"></p>
+					<h2>Your choice</h2>
+					<div class="privacy__choice">
+						<button class="button-outline" type="button" data-consent-choice="granted">Allow statistics</button>
+						<button class="button-outline" type="button" data-consent-choice="denied">Turn statistics off</button>
+					</div>
+					<p data-consent-note role="status"></p>
+					</>
+				) : (
+					<>
+						<h2>Visit statistics</h2>
+						<p>This site does not collect visit statistics. Only messages you choose to send are processed.</p>
+						<p>A scrambled form of your address is held briefly when you send a message, to limit abuse.</p>
+					</>
+				)
+			}
 
 			<h2>Access or deletion</h2>
 			<p>

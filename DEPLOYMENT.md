@@ -59,7 +59,7 @@ Tables are created automatically on first use.
 | `ADMIN_PASSWORD_HASH` | yes | From `.env.local` (sensitive) |
 | `CRON_SECRET` | yes | From `.env.local` (sensitive) |
 | `PUBLIC_SITE_URL` | yes | `https://your-domain` with no trailing slash |
-| `PUBLIC_ANALYTICS_CONSENT` | no | `required` (default), `not-required` or `off` |
+| `PUBLIC_ANALYTICS_CONSENT` | no | `off` (default: nothing counted, no question), `required` (ask first) or `not-required` |
 | `ANALYTICS_RETENTION_DAYS` | no | Default 180 |
 | `ENQUIRY_RETENTION_DAYS` | no | Default 730; applies to Completed and Archived only |
 
