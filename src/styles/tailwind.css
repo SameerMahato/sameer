@@ -2,8 +2,34 @@
  * Tailwind utilities for the React components only. Tailwind's base reset (preflight) is left out
  * on purpose, so the site's own styles in global.css are not changed.
  */
-@layer theme, utilities;
+@layer theme, base, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source '../components/ui';
 @source '../components/ProjectsGallery.tsx';
+@source '../components/EducationJourney.tsx';
+
+/* The colour names shadcn components expect, mapped to the site's palette. "inline" keeps them from
+   overwriting the site's own CSS variables of the same names. */
+@theme inline {
+	--color-background: transparent;
+	--color-foreground: #ffffff;
+	--color-muted: rgb(255 255 255 / 0.08);
+	--color-muted-foreground: #a3a3a3;
+	--color-primary: #d4f06d;
+	--color-secondary: rgb(255 255 255 / 0.08);
+	--color-secondary-foreground: #ffffff;
+	--color-border: #7772ff;
+}
+
+/* Without Tailwind's reset, list and heading margins inside the timeline are cleared here. */
+@layer base {
+	.edu-journey :is(ol, ul, p, h2, h3) {
+		margin: 0;
+		padding: 0;
+	}
+
+	.edu-journey :is(ol, ul) {
+		list-style: none;
+	}
+}

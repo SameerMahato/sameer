@@ -1,7 +1,7 @@
 export const site = {
 	name: 'Sameer Mahato',
 	role: 'Mobile Software Developer',
-	location: 'Phagwara, Punjab, India',
+	location: 'Chandigarh, India',
 	email: 'sameermahato793@gmail.com',
 	linkedin: 'https://www.linkedin.com/in/sameer3131',
 	github: 'https://github.com/SameerMahato',

@@ -1003,3 +1003,144 @@ html.reveal-failsafe [data-reveal] {
 	text-overflow: ellipsis;
 	transform: translateX(-50%);
 }
+
+/* -------------------------------------------------------------------------- */
+/* Compact footer: same content, much less height                              */
+/* -------------------------------------------------------------------------- */
+
+.site-footer {
+	padding-block: 1.25rem;
+}
+
+.site-footer__card {
+	min-height: 0;
+	border-radius: 2rem;
+}
+
+.site-footer__main {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1.5rem 2.5rem;
+	min-height: 0;
+	padding: 1.75rem 2.25rem;
+}
+
+.site-footer__description {
+	max-width: 24rem;
+	margin-top: 0.5rem;
+	font-size: 0.98rem;
+}
+
+.site-footer__email {
+	margin-top: 0.6rem;
+	font-size: 1rem;
+}
+
+.site-footer__socials {
+	margin-top: 0.8rem;
+}
+
+.site-footer__socials a {
+	width: 2.35rem;
+	height: 2.35rem;
+}
+
+.site-footer__pages {
+	align-self: center;
+	margin: 0 auto;
+}
+
+.site-footer__pages h2 {
+	margin-bottom: 0.5rem;
+	font-size: 0.85rem;
+}
+
+.site-footer__pages ul {
+	grid-template-columns: repeat(3, auto);
+	justify-content: start;
+	gap: 0.4rem 2rem;
+}
+
+.site-footer__pages a {
+	font-size: 0.95rem;
+}
+
+.site-footer__cta {
+	min-width: 0;
+	padding: 0.95rem 1.6rem;
+	font-size: 0.82rem;
+}
+
+.site-footer__bottom {
+	min-height: 0;
+	gap: 0.6rem 1.5rem;
+	padding: 0.85rem 2.25rem;
+}
+
+.site-footer__bottom p {
+	font-size: 0.88rem;
+}
+
+.site-footer .back-to-top {
+	padding: 0.35rem 0.8rem;
+	font-size: 0.85rem;
+}
+
+@media (max-width: 760px) {
+	.site-footer {
+		padding: 1rem;
+	}
+
+	.site-footer__card {
+		border-radius: 1.75rem;
+	}
+
+	.site-footer__main {
+		flex-wrap: nowrap;
+		align-items: flex-start;
+		gap: 1.25rem;
+		padding: 1.5rem 1.35rem;
+	}
+
+	.site-footer__pages {
+		align-self: stretch;
+		margin: 0;
+	}
+
+	.site-footer__pages ul {
+		grid-template-columns: repeat(3, minmax(0, auto));
+		justify-content: space-between;
+		gap: 0.4rem 0.75rem;
+	}
+
+	.site-footer__cta {
+		align-self: stretch;
+		width: auto;
+	}
+
+	.site-footer__bottom {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.9rem 1.35rem;
+	}
+}
+
+@media (max-width: 360px) {
+	.site-footer__main,
+	.site-footer__bottom {
+		padding-inline: 1.1rem;
+	}
+
+	.site-footer__email {
+		font-size: 0.85rem;
+	}
+}
+
+/* Tablets: the second row of the footer starts at the same left edge as the first. */
+@media (min-width: 761px) and (max-width: 960px) {
+	.site-footer__pages {
+		margin: 0 auto 0 0;
+	}
+}

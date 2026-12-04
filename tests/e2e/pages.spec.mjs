@@ -35,7 +35,7 @@ test.describe('layout at every width', () => {
 					await expect(bar.getByRole('link', { name: 'Get in touch' }), `Get in touch at ${width}px`).toBeVisible();
 					await expect(bar.getByRole('button', { name: 'Open menu' }), `menu button at ${width}px`).toBeVisible();
 				} else {
-					for (const name of ['Projects', 'About', 'Résumé', 'Get in touch']) {
+					for (const name of ['Projects', 'About', 'Resume', 'Get in touch']) {
 						await expect(bar.getByRole('link', { name, exact: true }), `${name} at ${width}px`).toBeVisible();
 					}
 				}

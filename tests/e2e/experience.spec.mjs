@@ -13,7 +13,7 @@ test.describe('mobile menu', () => {
 		await toggle.click();
 		await expect(menu).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
-		for (const name of ['Home', 'Projects', 'About', 'Contact', 'Résumé']) await expect(menu.getByRole('link', { name })).toBeVisible();
+		for (const name of ['Home', 'Projects', 'About', 'Contact', 'Resume']) await expect(menu.getByRole('link', { name })).toBeVisible();
 
 		// Tab never leaves the menu and its button.
 		for (let press = 0; press < 12; press += 1) {
@@ -178,10 +178,10 @@ test.describe('project gallery', () => {
 			await scrollThrough(page, part);
 			await expect(screen(page)).toHaveAttribute('data-at', project);
 			expect(Math.abs((await screen(page).boundingBox()).y), 'the screen stays pinned').toBeLessThan(2);
-			await expect(page.locator('#toolkit')).not.toBeInViewport();
+			await expect(page.locator('#education')).not.toBeInViewport();
 		}
-		await page.locator('#toolkit').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
-		await expect(page.locator('#toolkit')).toBeInViewport();
+		await page.locator('#education').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
+		await expect(page.locator('#education')).toBeInViewport();
 	});
 
 	test('dragging sideways moves through the projects', async ({ page, isMobile }) => {
@@ -234,4 +234,32 @@ test('the statistics question never covers the open menu', async ({ browser, isM
 	await page.keyboard.press('Escape');
 	await expect(question).toBeVisible();
 	await context.close();
+});
+
+test.describe('career journey', () => {
+	test('shows every step in order, between the projects and the contact invitation', async ({ page }) => {
+		await page.goto('/');
+		const order = await page.evaluate(() => {
+			const top = (selector) => document.querySelector(selector).getBoundingClientRect().top + window.scrollY;
+			return ['.site-header', '.about', '#toolkit', '#projects', '#education', '.site-footer'].map(top);
+		});
+		expect(order).toEqual([...order].sort((a, b) => a - b));
+		const journey = page.locator('#education');
+		await journey.scrollIntoViewIfNeeded();
+		await expect(journey.getByRole('heading', { level: 2 })).toHaveText(/Career\s*Journey/);
+		const titles = journey.getByRole('heading', { level: 3 });
+		await expect(titles).toHaveText(['iOS Developer', 'B.Tech, Computer Science & Engineering', 'Intermediate (12th)']);
+		await expect(journey.getByText('Krescent IT Labs Pvt. Ltd.')).toBeVisible();
+		await titles.last().evaluate((title) => title.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		await expect.poll(() => titles.last().evaluate((title) => Number(getComputedStyle(title.closest('li > div')).opacity))).toBeGreaterThan(0.95);
+	});
+
+	test.describe('without scripts', () => {
+		test.use({ javaScriptEnabled: false });
+
+		test('is still readable', async ({ page }) => {
+			await page.goto('/');
+			await expect(page.getByRole('heading', { level: 3, name: 'B.Tech, Computer Science & Engineering' })).toBeVisible();
+		});
+	});
 });

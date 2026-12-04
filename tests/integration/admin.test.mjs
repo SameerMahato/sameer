@@ -72,7 +72,7 @@ test('overview shows real totals', async () => {
 	const r = await get('/admin?range=7');
 	assert.equal(r.status, 200, r.text.slice(0, 300));
 	const text = plain(r.text);
-	for (const expected of ['Total visits 1', 'Unique visitors 1', 'Enquiries 2', 'Résumé downloads 1', 'Contact conversion 100.0%', 'LinkedIn 1 1 1', 'Unknown 0 0 1', 'FraudLens 1 1 0 0', '1 failed']) {
+	for (const expected of ['Total visits 1', 'Unique visitors 1', 'Enquiries 2', 'Resume downloads 1', 'Contact conversion 100.0%', 'LinkedIn 1 1 1', 'Unknown 0 0 1', 'FraudLens 1 1 0 0', '1 failed']) {
 		assert.ok(text.includes(expected), `${expected} in: ${text.slice(0, 900)}`);
 	}
 	const empty = await get('/admin?range=custom&from=2020-01-01&to=2020-01-31');

@@ -55,7 +55,7 @@ test('every internal link answers and outside links open safely', async ({ page,
 	for (const href of internal) expect((await request.get(href)).status(), href).toBe(200);
 });
 
-test('the résumé is a real PDF', async ({ request }) => {
+test('the resume is a real PDF', async ({ request }) => {
 	const response = await request.get('/resume/Sameer-Mahato-Resume.pdf');
 	expect(response.headers()['content-type']).toContain('application/pdf');
 	expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');

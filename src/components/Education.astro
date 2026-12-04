@@ -1,0 +1,9 @@
+---
+import EducationJourney from './EducationJourney.tsx';
+import '../styles/tailwind.css';
+---
+
+<div id="education" data-spy="education">
+	{/* Rendered on the server too, so the content is there for search engines and without JavaScript. */}
+	<EducationJourney client:visible={{ rootMargin: '400px' }} />
+</div>

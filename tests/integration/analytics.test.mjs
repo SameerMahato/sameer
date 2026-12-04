@@ -27,7 +27,7 @@ test('sources are recorded from real referrers and campaign tags', async () => {
 	}
 });
 
-test('project views, résumé downloads and clicks count once per action', async () => {
+test('project views, resume downloads and clicks count once per action', async () => {
 	const s = visit({ referrerHost: 'linkedin.com' });
 	await track(s, 'page_view', { path: '/works/work-01', project: 'work-01' });
 	await track(s, 'project_view', { path: '/works/work-01', project: 'work-01' });
