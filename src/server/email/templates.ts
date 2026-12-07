@@ -80,7 +80,6 @@ const firstName = (name: string) => name.split(' ')[0]!;
 export function visitorEmail(enquiry: EnquiryForEmail, options: { siteUrl: string; contactEmail: string }): Email {
 	const { title, picture, body } = ACKNOWLEDGEMENTS[enquiry.type] ?? DEFAULT_ACKNOWLEDGEMENT;
 	const greeting = `Hi ${firstName(enquiry.name)},`;
-	const message = removeLinks(enquiry.message);
 	const resumeUrl = enquiry.type === 'Job Opportunity' && options.siteUrl ? options.siteUrl + BRAND.resumePath : '';
 	const ignore = "If you didn't send this message, you can safely ignore this email.";
 
@@ -91,7 +90,6 @@ export function visitorEmail(enquiry: EnquiryForEmail, options: { siteUrl: strin
 		header: 'navSender',
 		heading: picture,
 		body: [
-			quote('Your message', message, 'right'),
 			say(greeting),
 			...body.split('\n\n').map(say),
 			'<div style="height:4px;font-size:0;line-height:0;">&nbsp;</div>',
@@ -111,9 +109,6 @@ export function visitorEmail(enquiry: EnquiryForEmail, options: { siteUrl: strin
 			greeting,
 			'',
 			body,
-			'',
-			'YOUR MESSAGE',
-			message,
 			'',
 			...(resumeUrl ? [`Résumé: ${resumeUrl}`, ''] : []),
 			`Reference: ${shortReference(enquiry.id)}`,

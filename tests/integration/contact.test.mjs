@@ -41,7 +41,7 @@ test('an enquiry is stored and both emails are sent', async () => {
 	const visitor = readMessage(sentTo(body.email)[0].raw);
 	assert.equal(visitor.subject, 'Thanks for reaching out, Priya!');
 	assert.ok(visitor.replyTo.includes(INBOX), visitor.replyTo);
-	assert.ok(visitor.text.includes(body.message) && visitor.html.includes('Your message'));
+	assert.ok(!visitor.text.includes(body.message) && !visitor.html.includes('Your message'), 'the thank-you does not repeat the visitor message');
 	assert.notEqual(owner.messageId, visitor.messageId);
 });
 

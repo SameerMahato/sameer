@@ -95,12 +95,12 @@ test('retry policy', () => {
 
 const enquiry = { id: '3f9a1c2e-1111-4222-8333-444455556666', createdAt: Date.parse('2026-11-29T12:34:00+05:30'), name: 'Priya Sharma', email: 'priya@example.com', subject: '', type: 'Job Opportunity', message: '<script>alert(1)</script> see https://phish.example/x and bad.com' };
 
-test('visitor email is personal, escaped, link-free and promises no reply time', () => {
+test('visitor email is personal, never repeats the visitor message and promises no reply time', () => {
 	const email = visitorEmail(enquiry, { siteUrl: 'https://portfolio.test', contactEmail: 'me@example.com' });
 	assert.equal(email.subject, 'Thanks for reaching out, Priya!');
 	for (const part of [email.html, email.text]) {
 		assert.doesNotMatch(part, /phish\.example|bad\.com/);
-		assert.match(part, /\[link removed\]/);
+		assert.doesNotMatch(part, /alert\(1\)/);
 		assert.match(part, /iOS (&#38;|&) Flutter Developer/);
 		assert.match(part, /linkedin\.com\/in\/sameer3131/);
 		assert.doesNotMatch(part, /within \d|24 hours|Devendra/i);
