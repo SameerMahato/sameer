@@ -6,11 +6,14 @@ import { loadApp, INBOX } from '../helpers/app.mjs';
 const app = await loadApp({ DATABASE_URL: 'file:/dev/null/missing.db', ADMIN_PASSWORD_HASH: null, CRON_SECRET: null });
 after(app.close);
 
-test('without a database the owner is still emailed', async () => {
+test('without a database the owner is emailed and the visitor still gets a confirmation', async () => {
 	const response = await app.contact();
 	assert.equal(response.status, 200, response.text);
 	assert.equal(response.data.confirmation, 'unavailable');
-	assert.deepEqual(app.stub.state.messages.map((m) => m.to), [[INBOX]]);
+	const recipients = app.stub.state.messages.map((m) => m.to[0]);
+	assert.equal(recipients.length, 2);
+	assert.equal(recipients[0], INBOX);
+	assert.notEqual(recipients[1], INBOX);
 });
 
 test('without database and working email the visitor is told it failed', async () => {

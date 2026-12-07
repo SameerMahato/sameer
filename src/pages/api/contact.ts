@@ -10,7 +10,7 @@ import { clientAddress, deviceCategory, isForeignOrigin, json, readJsonObject, r
 import { contentHash, createEnquiry, findDuplicate, type Attribution } from '../../server/enquiries.ts';
 import { deliverEnquiry, deliveryStatus, processDue } from '../../server/outbox.ts';
 import { recordConversion } from '../../server/analytics.ts';
-import { ownerEmail, shortReference } from '../../server/email/templates.ts';
+import { ownerEmail, shortReference, visitorEmail } from '../../server/email/templates.ts';
 import { isMailConfigured, sendEmail } from '../../server/mailer.ts';
 
 export const prerender = false;
@@ -98,6 +98,17 @@ export const POST: APIRoute = async (context) => {
 			const { code, responseCode } = error as { code?: string; responseCode?: number };
 			console.error('Fallback delivery failed.', { code, responseCode, database: isDatabaseConfigured() });
 			return failure();
+		}
+		// The visitor still gets their confirmation. Its failure never fails the request: the owner already has the message.
+		const acknowledge = !(await rateLimit(anonymousKey('ack', input.email), 3, DAY).catch(() => false));
+		if (acknowledge) {
+			try {
+				const thanks = visitorEmail(enquiry, { siteUrl, contactEmail: config.contactEmail! });
+				await sendEmail(input.email, config.contactEmail!, thanks, `fallback-ack-${key}`);
+			} catch (error) {
+				const { code, responseCode } = error as { code?: string; responseCode?: number };
+				console.error('Fallback confirmation failed.', { code, responseCode });
+			}
 		}
 		return accepted(key, 'unavailable');
 	}
