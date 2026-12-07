@@ -712,27 +712,20 @@ html.reveal-failsafe [data-reveal] {
 }
 
 @media (max-width: 700px) {
-	.showcase {
-		display: flex;
-		margin-inline: calc(var(--container-pad-x) * -1);
-		padding-inline: var(--container-pad-x);
-		overflow-x: auto;
-		scroll-padding-inline: var(--container-pad-x);
-		scroll-snap-type: x mandatory;
-		scrollbar-width: none;
-	}
-
+	/* Phones: the cards stack, one per row, instead of a sideways rail that cuts the next card off. */
+	.showcase,
 	.showcase__pair {
-		display: contents;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem;
 	}
 
 	.showcase__lead,
 	.showcase__pair > div {
-		flex: 0 0 min(19rem, 82vw);
-		scroll-snap-align: start;
+		min-width: 0;
 	}
 
-	/* A sideways swipe row cannot wait for a vertical scroll, so it never hides cards. */
+	/* Cards must never wait for a vertical scroll reveal inside the stack. */
 	.showcase [data-reveal] {
 		opacity: 1;
 		transform: none;
