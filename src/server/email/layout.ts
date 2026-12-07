@@ -145,8 +145,8 @@ export function shell({ title, preheader, time, header, heading, body }: Shell) 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="x-apple-disable-message-reformatting">
 <meta name="format-detection" content="telephone=no,date=no,address=no">
-<meta name="color-scheme" content="light dark">
-<meta name="supported-color-schemes" content="light dark">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>${escapeHtml(title)}</title>
 <style>
 body{margin:0;padding:0;}
@@ -155,12 +155,19 @@ u + .body .gm-screen{background:#000;mix-blend-mode:screen;}
 u + .body .gm-diff{background:#000;mix-blend-mode:difference;}
 </style>
 </head>
-<body class="body" style="margin:0;padding:0;-webkit-text-size-adjust:100%;">
+<body class="body" bgcolor="#ffffff" style="margin:0;padding:0;${paint('#ffffff')}-webkit-text-size-adjust:100%;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
-<!-- No backdrop: only the phone is drawn, on the mail app's own background. -->
-<div style="padding:8px 0;">
+<!-- A white page with room around the phone. Painted with a gradient so dark-mode mail apps leave it white. -->
+${table(
+	row(
+		`<div style="max-width:390px;margin:0 auto;padding:0;filter:drop-shadow(0 18px 28px rgba(16,24,24,0.22));">
 <!--[if mso]><table role="presentation" width="390" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->${device}<!--[if mso]></td></tr></table><![endif]-->
-</div>
+</div>`,
+		'padding:28px 22px 36px;',
+		'align="center" bgcolor="#ffffff"',
+	),
+	paint('#ffffff'),
+)}
 </body>
 </html>`;
 }
