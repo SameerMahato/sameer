@@ -163,7 +163,7 @@ ${table(
 		`<div style="max-width:390px;margin:0 auto;padding:0;filter:drop-shadow(0 18px 28px rgba(16,24,24,0.22));">
 <!--[if mso]><table role="presentation" width="390" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->${device}<!--[if mso]></td></tr></table><![endif]-->
 </div>`,
-		'padding:28px 22px 36px;',
+		`padding:28px 22px 36px;${paint('#ffffff')}`,
 		'align="center" bgcolor="#ffffff"',
 	),
 	paint('#ffffff'),
