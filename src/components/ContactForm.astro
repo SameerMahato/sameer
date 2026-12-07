@@ -113,7 +113,6 @@ import { LIMITS } from '../lib/contact.ts';
 					</span>
 					<h2>Message received</h2>
 					<p data-message-done-text></p>
-					<p class="message__reference">Reference <strong data-message-reference></strong></p>
 					<button class="button-outline" type="button" data-message-again>Send another</button>
 				</div>
 			</div>
@@ -178,13 +177,8 @@ import { LIMITS } from '../lib/contact.ts';
 			});
 		};
 
-		const showDone = (reference = '', confirmation = '') => {
-			done.querySelector<HTMLElement>('[data-message-done-text]')!.textContent =
-				confirmation === 'sent'
-					? 'Thanks for reaching out. A confirmation email is on its way to you.'
-					: 'Thanks for reaching out. I will reply by email.';
-			done.querySelector<HTMLElement>('[data-message-reference]')!.textContent = reference;
-			done.querySelector<HTMLElement>('.message__reference')!.hidden = !reference;
+		const showDone = () => {
+			done.querySelector<HTMLElement>('[data-message-done-text]')!.textContent = 'Thanks for reaching out.';
 			form.hidden = true;
 			done.hidden = false;
 			done.focus();
@@ -230,7 +224,7 @@ import { LIMITS } from '../lib/contact.ts';
 					started = false;
 					updateCount();
 					status.replaceChildren();
-					showDone(result.reference, result.confirmation);
+					showDone();
 				} else if ([400, 409, 413].includes(response.status)) {
 					showStatus('error', result.error ?? 'Please check your details and try again.');
 					if (result.field) form.querySelector<HTMLElement>(`[name="${result.field}"]`)?.focus();

@@ -45,7 +45,7 @@ test('a message is delivered once and the form can be reused', async ({ page }) 
 	const f = await fill(page);
 	await f.send.dblclick();
 	await expect(page.getByRole('heading', { name: 'Message received' })).toBeVisible();
-	await expect(page.locator('[data-message-reference]')).toHaveText(/^[0-9A-F]{8}$/);
+	await expect(page.locator('[data-message-done-text]')).toHaveText('Thanks for reaching out.');
 	expect(sent).toHaveLength(1);
 	await page.getByRole('button', { name: 'Send another' }).click();
 	await expect(f.name).toBeFocused();

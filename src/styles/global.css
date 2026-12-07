@@ -4094,11 +4094,6 @@ p {
 	line-height: 1.55;
 }
 
-.message__done .message__reference strong {
-	color: var(--color-accent-lime);
-	letter-spacing: 0.08em;
-}
-
 .message__done button {
 	margin-top: 0.75rem;
 	background: transparent;
